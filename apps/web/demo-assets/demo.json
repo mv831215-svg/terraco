@@ -1,0 +1,73 @@
+{
+  "photo_check": {
+    "n_photos": 45,
+    "gsd_cm": 1.88,
+    "suggested_epsg": 31974,
+    "area_ha_est": 4.1,
+    "flight_height_m": 63.0,
+    "overlap_frontal_pct": 80.0,
+    "overlap_lateral_pct": 70.0
+  },
+  "contours": {
+    "antes": 55,
+    "antes_origem": "marching_squares",
+    "depois": 40,
+    "mestras": 7,
+    "comprimento_km": 5.94,
+    "corrigido_pct": 6.51,
+    "vegetacao_pct": null,
+    "fechadas_removidas": 0,
+    "fragmentos_removidos": 4
+  },
+  "preview_bounds": [
+    [
+      -60.7108075,
+      2.8698152
+    ],
+    [
+      -60.7091892,
+      2.869812
+    ],
+    [
+      -60.7091925,
+      2.8681848
+    ],
+    [
+      -60.7108108,
+      2.868188
+    ]
+  ],
+  "sizes": {
+    "contours_shp": 84964,
+    "contours_dxf": 392643,
+    "contours_geojson": 157624,
+    "comparison_png": 557477,
+    "vari_color_tif": 49520,
+    "vari_values_tif": 65920,
+    "orthomosaic_tif": 196976,
+    "dtm_tif": 2073984,
+    "dsm_tif": 518784,
+    "preview_png": 2264,
+    "project_psx": 9
+  },
+  "alerts": [
+    {
+      "code": "NO_GCP",
+      "severity": "info",
+      "title": "Sem pontos de controle",
+      "message": "Sem pontos de controle: precisão absoluta de 1 a 3 m."
+    },
+    {
+      "code": "CONTOUR_RESULT",
+      "severity": "info",
+      "title": "Resultado das curvas",
+      "message": "55 linhas brutas viraram 40 curvas."
+    },
+    {
+      "code": "CONTOUR_TERRAIN_CORRECTED",
+      "severity": "warning",
+      "title": "Terreno corrigido nas curvas",
+      "message": "6,5% do terreno foi corrigido. Confira valas e leiras nas áreas marcadas."
+    }
+  ]
+}

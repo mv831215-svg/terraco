@@ -1,0 +1,471 @@
+[
+ {
+  "entrega": "Ortomosaico, MDT, curvas de 1 m, VARI, relatório",
+  "herda": null,
+  "id": "topografia_plana",
+  "is_default": true,
+  "nome": "Topografia — terreno plano",
+  "params": {
+   "align": {
+    "pontos_chave": 40000,
+    "pontos_ligacao": 4000,
+    "precisao": "alta",
+    "preselecao_generica": true,
+    "preselecao_referencia": "origem"
+   },
+   "classify_ground": {
+    "cell_size_m": 50,
+    "max_angle_graus": 10,
+    "max_distance_m": 0.5,
+    "max_slope_graus": 10
+   },
+   "contours": {
+    "altura_vegetacao_m": 1.0,
+    "area_min_fechada_m2": 100,
+    "borda_m": 3.0,
+    "chaikin_iter": 2,
+    "compr_min_aberta_m": 15,
+    "grade_m": 0.5,
+    "intervalo_m": 1.0,
+    "janela_mediana2_m": 15.0,
+    "janela_mediana_m": 4.0,
+    "limite_residuo2_m": 0.4,
+    "limite_residuo_m": 0.25,
+    "mestra_cada": 5,
+    "sigma_solo_m": 0.75,
+    "sigma_vegetacao_m": 3.0,
+    "tolerancia_simpl_m": 0.1
+   },
+   "dsm": {
+    "interpolacao": "extrapolada",
+    "resolucao_m": "auto"
+   },
+   "dtm": {
+    "classes": [
+     "ground"
+    ],
+    "interpolacao": "ativada",
+    "resolucao_m": 0.1
+   },
+   "export": {
+    "alfa": true,
+    "compressao": "LZW",
+    "nodata_mde": -32767,
+    "overviews": true,
+    "tiled": true
+   },
+   "optimize": {
+    "ajustar": [
+     "f",
+     "cx",
+     "cy",
+     "k1",
+     "k2",
+     "k3",
+     "p1",
+     "p2"
+    ]
+   },
+   "orthomosaic": {
+    "modo": "mosaico",
+    "pixel_m": "auto",
+    "preencher_buracos": true,
+    "refinar_costura": true,
+    "superficie": "dsm"
+   },
+   "point_cloud": {
+    "calcular_confianca": true,
+    "filtragem": "leve",
+    "qualidade": "alta"
+   },
+   "vegetation_index": {
+    "faixa": [
+     -0.2,
+     0.2
+    ],
+    "formula": "(B2-B1)/(B2+B1-B3)",
+    "indice": "VARI"
+   }
+  },
+  "pular": [],
+  "terreno": "Plano ou suave, vegetação esparsa, construções baixas",
+  "validado": "UFRR, Boa Vista/RR, 102 fotos, Air 2S"
+ },
+ {
+  "entrega": "Ortomosaico, MDT, curvas de 1 m, relatório",
+  "herda": "topografia_plana",
+  "id": "topografia_encosta",
+  "is_default": false,
+  "nome": "Topografia — encosta",
+  "params": {
+   "align": {
+    "pontos_chave": 40000,
+    "pontos_ligacao": 4000,
+    "precisao": "alta",
+    "preselecao_generica": true,
+    "preselecao_referencia": "origem"
+   },
+   "classify_ground": {
+    "cell_size_m": 40,
+    "max_angle_graus": 15,
+    "max_distance_m": 1.0,
+    "max_slope_graus": 25
+   },
+   "contours": {
+    "altura_vegetacao_m": 1.0,
+    "area_min_fechada_m2": 60,
+    "borda_m": 3.0,
+    "chaikin_iter": 2,
+    "compr_min_aberta_m": 15,
+    "grade_m": 0.5,
+    "intervalo_m": 1.0,
+    "janela_mediana2_m": 15.0,
+    "janela_mediana_m": 4.0,
+    "limite_residuo2_m": 0.8,
+    "limite_residuo_m": 0.25,
+    "mestra_cada": 5,
+    "sigma_solo_m": 0.5,
+    "sigma_vegetacao_m": 3.0,
+    "tolerancia_simpl_m": 0.1
+   },
+   "dsm": {
+    "interpolacao": "extrapolada",
+    "resolucao_m": "auto"
+   },
+   "dtm": {
+    "classes": [
+     "ground"
+    ],
+    "interpolacao": "ativada",
+    "resolucao_m": 0.1
+   },
+   "export": {
+    "alfa": true,
+    "compressao": "LZW",
+    "nodata_mde": -32767,
+    "overviews": true,
+    "tiled": true
+   },
+   "optimize": {
+    "ajustar": [
+     "f",
+     "cx",
+     "cy",
+     "k1",
+     "k2",
+     "k3",
+     "p1",
+     "p2"
+    ]
+   },
+   "orthomosaic": {
+    "modo": "mosaico",
+    "pixel_m": "auto",
+    "preencher_buracos": true,
+    "refinar_costura": true,
+    "superficie": "dsm"
+   },
+   "point_cloud": {
+    "calcular_confianca": true,
+    "filtragem": "leve",
+    "qualidade": "alta"
+   },
+   "vegetation_index": {
+    "faixa": [
+     -0.2,
+     0.2
+    ],
+    "formula": "(B2-B1)/(B2+B1-B3)",
+    "indice": "VARI"
+   }
+  },
+  "pular": [],
+  "terreno": "Declividade média a forte, taludes, morros",
+  "validado": "não (ponto de partida)"
+ },
+ {
+  "entrega": "Ortomosaico, VARI em cores e em valores, relatório",
+  "herda": "topografia_plana",
+  "id": "agricola",
+  "is_default": false,
+  "nome": "Agrícola — vigor e falhas",
+  "params": {
+   "align": {
+    "pontos_chave": 40000,
+    "pontos_ligacao": 4000,
+    "precisao": "alta",
+    "preselecao_generica": true,
+    "preselecao_referencia": "origem"
+   },
+   "classify_ground": {
+    "cell_size_m": 50,
+    "max_angle_graus": 10,
+    "max_distance_m": 0.5,
+    "max_slope_graus": 10
+   },
+   "contours": {
+    "altura_vegetacao_m": 1.0,
+    "area_min_fechada_m2": 100,
+    "borda_m": 3.0,
+    "chaikin_iter": 2,
+    "compr_min_aberta_m": 15,
+    "grade_m": 0.5,
+    "intervalo_m": 1.0,
+    "janela_mediana2_m": 15.0,
+    "janela_mediana_m": 4.0,
+    "limite_residuo2_m": 0.4,
+    "limite_residuo_m": 0.25,
+    "mestra_cada": 5,
+    "sigma_solo_m": 0.75,
+    "sigma_vegetacao_m": 3.0,
+    "tolerancia_simpl_m": 0.1
+   },
+   "dsm": {
+    "interpolacao": "extrapolada",
+    "resolucao_m": "auto"
+   },
+   "dtm": {
+    "classes": [
+     "ground"
+    ],
+    "interpolacao": "ativada",
+    "resolucao_m": 0.1
+   },
+   "export": {
+    "alfa": true,
+    "compressao": "LZW",
+    "nodata_mde": -32767,
+    "overviews": true,
+    "tiled": true
+   },
+   "optimize": {
+    "ajustar": [
+     "f",
+     "cx",
+     "cy",
+     "k1",
+     "k2",
+     "k3",
+     "p1",
+     "p2"
+    ]
+   },
+   "orthomosaic": {
+    "modo": "mosaico",
+    "pixel_m": "auto",
+    "preencher_buracos": true,
+    "refinar_costura": true,
+    "superficie": "dsm"
+   },
+   "point_cloud": {
+    "calcular_confianca": true,
+    "filtragem": "moderada",
+    "qualidade": "media"
+   },
+   "vegetation_index": {
+    "faixa": [
+     -0.2,
+     0.2
+    ],
+    "formula": "(B2-B1)/(B2+B1-B3)",
+    "indice": "VARI"
+   }
+  },
+  "pular": [
+   "classify_ground",
+   "dtm",
+   "contours"
+  ],
+  "terreno": "Lavoura ou pasto",
+  "validado": "não (ponto de partida)"
+ },
+ {
+  "entrega": "Ortomosaico, MDS, MDT, curvas de 0,5 m, relatório",
+  "herda": "topografia_plana",
+  "id": "obra_urbana",
+  "is_default": false,
+  "nome": "Obra e área urbana",
+  "params": {
+   "align": {
+    "pontos_chave": 40000,
+    "pontos_ligacao": 4000,
+    "precisao": "alta",
+    "preselecao_generica": true,
+    "preselecao_referencia": "origem"
+   },
+   "classify_ground": {
+    "cell_size_m": 80,
+    "max_angle_graus": 10,
+    "max_distance_m": 0.3,
+    "max_slope_graus": 10
+   },
+   "contours": {
+    "altura_vegetacao_m": 1.0,
+    "area_min_fechada_m2": 40,
+    "borda_m": 3.0,
+    "chaikin_iter": 2,
+    "compr_min_aberta_m": 8,
+    "grade_m": 0.25,
+    "intervalo_m": 0.5,
+    "janela_mediana2_m": 15.0,
+    "janela_mediana_m": 4.0,
+    "limite_residuo2_m": 0.4,
+    "limite_residuo_m": 0.25,
+    "mestra_cada": 5,
+    "sigma_solo_m": 0.75,
+    "sigma_vegetacao_m": 3.0,
+    "tolerancia_simpl_m": 0.1
+   },
+   "dsm": {
+    "interpolacao": "extrapolada",
+    "resolucao_m": "auto"
+   },
+   "dtm": {
+    "classes": [
+     "ground"
+    ],
+    "interpolacao": "ativada",
+    "resolucao_m": 0.1
+   },
+   "export": {
+    "alfa": true,
+    "compressao": "LZW",
+    "nodata_mde": -32767,
+    "overviews": true,
+    "tiled": true
+   },
+   "optimize": {
+    "ajustar": [
+     "f",
+     "cx",
+     "cy",
+     "k1",
+     "k2",
+     "k3",
+     "p1",
+     "p2"
+    ]
+   },
+   "orthomosaic": {
+    "modo": "mosaico",
+    "pixel_m": "auto",
+    "preencher_buracos": true,
+    "refinar_costura": true,
+    "superficie": "dsm"
+   },
+   "point_cloud": {
+    "calcular_confianca": true,
+    "filtragem": "leve",
+    "qualidade": "alta"
+   },
+   "vegetation_index": {
+    "faixa": [
+     -0.2,
+     0.2
+    ],
+    "formula": "(B2-B1)/(B2+B1-B3)",
+    "indice": "VARI"
+   }
+  },
+  "pular": [],
+  "terreno": "Construções, pátios, terraplenagem",
+  "validado": "não (ponto de partida)"
+ },
+ {
+  "entrega": "Ortomosaico de baixa resolução para conferir cobertura",
+  "herda": "topografia_plana",
+  "id": "previa_rapida",
+  "is_default": false,
+  "nome": "Prévia rápida (conferência em campo)",
+  "params": {
+   "align": {
+    "pontos_chave": 40000,
+    "pontos_ligacao": 4000,
+    "precisao": "media",
+    "preselecao_generica": true,
+    "preselecao_referencia": "origem"
+   },
+   "classify_ground": {
+    "cell_size_m": 50,
+    "max_angle_graus": 10,
+    "max_distance_m": 0.5,
+    "max_slope_graus": 10
+   },
+   "contours": {
+    "altura_vegetacao_m": 1.0,
+    "area_min_fechada_m2": 100,
+    "borda_m": 3.0,
+    "chaikin_iter": 2,
+    "compr_min_aberta_m": 15,
+    "grade_m": 0.5,
+    "intervalo_m": 1.0,
+    "janela_mediana2_m": 15.0,
+    "janela_mediana_m": 4.0,
+    "limite_residuo2_m": 0.4,
+    "limite_residuo_m": 0.25,
+    "mestra_cada": 5,
+    "sigma_solo_m": 0.75,
+    "sigma_vegetacao_m": 3.0,
+    "tolerancia_simpl_m": 0.1
+   },
+   "dsm": {
+    "interpolacao": "extrapolada",
+    "resolucao_m": "auto"
+   },
+   "dtm": {
+    "classes": [
+     "ground"
+    ],
+    "interpolacao": "ativada",
+    "resolucao_m": 0.1
+   },
+   "export": {
+    "alfa": true,
+    "compressao": "LZW",
+    "nodata_mde": -32767,
+    "overviews": true,
+    "tiled": true
+   },
+   "optimize": {
+    "ajustar": [
+     "f",
+     "cx",
+     "cy",
+     "k1",
+     "k2",
+     "k3",
+     "p1",
+     "p2"
+    ]
+   },
+   "orthomosaic": {
+    "modo": "mosaico",
+    "pixel_m": "auto",
+    "preencher_buracos": true,
+    "refinar_costura": true,
+    "superficie": "dsm"
+   },
+   "point_cloud": {
+    "calcular_confianca": true,
+    "filtragem": "moderada",
+    "qualidade": "baixa"
+   },
+   "vegetation_index": {
+    "faixa": [
+     -0.2,
+     0.2
+    ],
+    "formula": "(B2-B1)/(B2+B1-B3)",
+    "indice": "VARI"
+   }
+  },
+  "pular": [
+   "classify_ground",
+   "dtm",
+   "contours",
+   "vegetation_index"
+  ],
+  "terreno": "Qualquer",
+  "validado": "não (ponto de partida)"
+ }
+]

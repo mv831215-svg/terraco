@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# Node
+node_modules/
+.next/
+.turbo/
+*.tsbuildinfo
+# Segredos
+.env
+.env.*
+!.env.example
+# Metashape e rasters (arquivos grandes ficam na máquina do operador)
+*.psx
+*.files/
+*.tif
+*.tiff
+*.laz
+*.las
+*.shp
+*.shx
+*.dbf
+*.prj
+*.dxf
+# Saídas locais
+saida/
+curvas_limpas/
+progress.jsonl
+outbox.sqlite
+queue.sqlite
+# Fixtures permitidas
+!**/tests/fixtures/**

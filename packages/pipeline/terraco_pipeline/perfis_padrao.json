@@ -1,0 +1,58 @@
+{
+  "perfis": [
+    {
+      "id": "topografia_plana",
+      "nome": "Topografia — terreno plano",
+      "terreno": "Plano ou suave, vegetação esparsa, construções baixas",
+      "entrega": "Ortomosaico, MDT, curvas de 1 m, VARI, relatório",
+      "validado": "UFRR, Boa Vista/RR, 102 fotos, Air 2S",
+      "params": {
+        "align": { "precisao": "alta", "preselecao_generica": true, "preselecao_referencia": "origem", "pontos_chave": 40000, "pontos_ligacao": 4000 },
+        "optimize": { "ajustar": ["f", "cx", "cy", "k1", "k2", "k3", "p1", "p2"] },
+        "point_cloud": { "qualidade": "alta", "filtragem": "leve", "calcular_confianca": true },
+        "classify_ground": { "max_angle_graus": 10, "max_distance_m": 0.5, "max_slope_graus": 10, "cell_size_m": 50 },
+        "dtm": { "classes": ["ground"], "interpolacao": "ativada", "resolucao_m": 0.10 },
+        "contours": {
+          "intervalo_m": 1.0, "mestra_cada": 5, "grade_m": 0.5,
+          "janela_mediana_m": 4.0, "limite_residuo_m": 0.25,
+          "janela_mediana2_m": 15.0, "limite_residuo2_m": 0.40,
+          "sigma_solo_m": 0.75, "sigma_vegetacao_m": 3.0, "altura_vegetacao_m": 1.0,
+          "borda_m": 3.0, "area_min_fechada_m2": 100, "compr_min_aberta_m": 15,
+          "tolerancia_simpl_m": 0.10, "chaikin_iter": 2
+        },
+        "dsm": { "interpolacao": "extrapolada", "resolucao_m": "auto" },
+        "orthomosaic": { "superficie": "dsm", "modo": "mosaico", "refinar_costura": true, "preencher_buracos": true, "pixel_m": "auto" },
+        "vegetation_index": { "indice": "VARI", "formula": "(B2-B1)/(B2+B1-B3)", "faixa": [-0.2, 0.2] },
+        "export": { "compressao": "LZW", "tiled": true, "overviews": true, "alfa": true, "nodata_mde": -32767 }
+      }
+    },
+    {
+      "id": "topografia_encosta", "nome": "Topografia — encosta", "terreno": "Declividade média a forte, taludes, morros",
+      "entrega": "Ortomosaico, MDT, curvas de 1 m, relatório", "validado": "não (ponto de partida)", "herda": "topografia_plana",
+      "params": {
+        "classify_ground": { "max_angle_graus": 15, "max_distance_m": 1.0, "max_slope_graus": 25, "cell_size_m": 40 },
+        "contours": { "limite_residuo2_m": 0.80, "sigma_solo_m": 0.5, "area_min_fechada_m2": 60 }
+      }
+    },
+    {
+      "id": "agricola", "nome": "Agrícola — vigor e falhas", "terreno": "Lavoura ou pasto",
+      "entrega": "Ortomosaico, VARI em cores e em valores, relatório", "validado": "não (ponto de partida)", "herda": "topografia_plana",
+      "params": { "point_cloud": { "qualidade": "media", "filtragem": "moderada" } },
+      "pular": ["classify_ground", "dtm", "contours"]
+    },
+    {
+      "id": "obra_urbana", "nome": "Obra e área urbana", "terreno": "Construções, pátios, terraplenagem",
+      "entrega": "Ortomosaico, MDS, MDT, curvas de 0,5 m, relatório", "validado": "não (ponto de partida)", "herda": "topografia_plana",
+      "params": {
+        "classify_ground": { "max_angle_graus": 10, "max_distance_m": 0.3, "cell_size_m": 80 },
+        "contours": { "intervalo_m": 0.5, "mestra_cada": 5, "grade_m": 0.25, "area_min_fechada_m2": 40, "compr_min_aberta_m": 8 }
+      }
+    },
+    {
+      "id": "previa_rapida", "nome": "Prévia rápida (conferência em campo)", "terreno": "Qualquer",
+      "entrega": "Ortomosaico de baixa resolução para conferir cobertura", "validado": "não (ponto de partida)", "herda": "topografia_plana",
+      "params": { "align": { "precisao": "media" }, "point_cloud": { "qualidade": "baixa", "filtragem": "moderada" } },
+      "pular": ["classify_ground", "dtm", "contours", "vegetation_index"]
+    }
+  ]
+}
