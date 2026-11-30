@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
         r.add_argument("--dry-run", action="store_true")
         r.add_argument("--panel")
     sub.add_parser("status")
+    sub.add_parser("waiting", help="lista (JSON) os projetos que esperam a pasta das fotos")
     f = sub.add_parser("folder", help="escolhe a pasta das fotos de um projeto criado no painel")
     f.add_argument("project_id")
     f.add_argument("path")
@@ -52,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
                               "metashape": mi.__dict__, "fila": [(j["stage"], j["status"]) for j in svc.store.jobs()],
                               "aguardando_pasta": svc.waiting_for_folder(),
                               "outbox": svc.outbox.count()}, ensure_ascii=False, indent=2))
+        elif a.cmd == "waiting":
+            print(json.dumps(svc.waiting_for_folder(), ensure_ascii=False))
         elif a.cmd == "folder":
             svc.set_project_folder(a.project_id, a.path)
             print("Pasta registrada.")
