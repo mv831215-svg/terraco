@@ -13,19 +13,33 @@ function AtualizaPath { $env:Path = [Environment]::GetEnvironmentVariable("Path"
 $Destino = Join-Path $env:USERPROFILE "Terraco"
 
 Passo "1/6  Conferindo Git e Python"
+# O "python" do Windows pode ser só um atalho da Microsoft Store: por isso testamos se ele roda de verdade (3.11 ou mais novo).
+function AchaPython {
+  $cands = @(@{c="py"; a=@("-3")}, @{c="python"; a=@()}, @{c="$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"; a=@()}, @{c="$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"; a=@()})
+  foreach ($x in $cands) {
+    try {
+      $o = & $x.c @($x.a) --version 2>&1
+      if ($LASTEXITCODE -eq 0 -and ("$o" -match "Python 3\.(1[1-9]|[2-9][0-9])")) { return $x }
+    } catch { }
+  }
+  return $null
+}
 if (-not (Tem git)) { winget install --id Git.Git -e --accept-package-agreements --accept-source-agreements; AtualizaPath }
-if (-not (Tem py) -and -not (Tem python)) { winget install --id Python.Python.3.12 -e --accept-package-agreements --accept-source-agreements; AtualizaPath }
-$py = if (Tem py) { "py" } else { "python" }
-$pyArgs = if ($py -eq "py") { @("-3") } else { @() }
-if (-not (Tem git) -or (-not (Tem py) -and -not (Tem python))) { throw "Instalei Git/Python, mas preciso que você feche esta janela e rode o instalador de novo." }
+$pyInfo = AchaPython
+if (-not $pyInfo) { winget install --id Python.Python.3.12 -e --accept-package-agreements --accept-source-agreements; AtualizaPath; $pyInfo = AchaPython }
+if (-not (Tem git)) { throw "Instalei o Git, mas preciso que você feche esta janela e rode o instalador de novo." }
+if (-not $pyInfo)  { throw "Instalei o Python, mas preciso que você feche esta janela e rode o instalador de novo." }
+$py = $pyInfo.c; $pyArgs = $pyInfo.a
+Write-Host ("Python OK: " + (& $py @($pyArgs) --version))
 
 Passo "2/6  Baixando o Terraço (o GitHub pode pedir login no navegador)"
 if (Test-Path "$Destino\.git") { git -C $Destino fetch origin; git -C $Destino checkout instalador; git -C $Destino pull }
 else { git clone -b instalador https://github.com/mv831215-svg/terraco $Destino }
 
 Passo "3/6  Instalando"
-if (-not (Test-Path "$Destino\.venv")) { & $py @pyArgs -m venv "$Destino\.venv" }
+if (-not (Test-Path "$Destino\.venv")) { & $py @($pyArgs) -m venv "$Destino\.venv"; if ($LASTEXITCODE -ne 0) { throw "Não consegui criar o ambiente do Python." } }
 $vpy = "$Destino\.venv\Scripts\python.exe"
+if (-not (Test-Path $vpy)) { throw "O ambiente do Python não foi criado. Apague a pasta $Destino\.venv e rode de novo." }
 & $vpy -m pip install --quiet --upgrade pip
 & $vpy -m pip install --quiet -e "$Destino\packages\pipeline" -e "$Destino\apps\agent"
 
