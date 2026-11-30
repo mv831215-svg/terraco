@@ -1,0 +1,20 @@
+# Publicação gratuita no Render (modo demonstração). Plano free: dorme após ~15 min sem acesso (primeira visita demora
+# ~1 min) e o disco é temporário: os dados de demonstração somem a cada reinício. Não use para dados reais.
+services:
+  - type: web
+    name: terraco-demo
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: corepack enable && cd apps/web && pnpm install --frozen-lockfile && pnpm build
+    startCommand: cd apps/web && pnpm start:render
+    healthCheckPath: /entrar
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TERRACO_DEMO
+        value: "1"
+      - key: TERRACO_DATA_DIR
+        value: /tmp/terraco-data
+      - key: TERRACO_SECRET
+        generateValue: true
