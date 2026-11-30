@@ -32,7 +32,7 @@ describe("regras do design system (CLAUDE.md, regras 1 e 3)", () => {
 
 describe("etapas e perfis", () => {
   it("as 11 etapas, na ordem da especificação, todas com rótulo em português", () => {
-    expect(STAGE_ORDER).toEqual(["photo_check", "align", "optimize", "point_cloud", "classify_ground", "dtm", "contours", "dsm", "orthomosaic", "vegetation_index", "export"]);
+    expect(STAGE_ORDER).toEqual(["photo_check", "align", "optimize", "point_cloud", "classify_ground", "dtm", "dsm", "contours", "orthomosaic", "vegetation_index", "export"]);
     for (const s of STAGE_ORDER) expect(STAGE_LABEL[s]).toMatch(/\S/);
     expect(STAGE_LABEL.deliver).toBe("Entrega ao cliente");
   });

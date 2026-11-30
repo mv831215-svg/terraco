@@ -49,7 +49,7 @@ def run_all(proj, api_factory=None, profile_id="topografia_plana", **job_kw):
 
 def test_ordem_das_11_etapas_da_especificacao():
     assert STAGE_ORDER == ("photo_check", "align", "optimize", "point_cloud", "classify_ground", "dtm",
-                           "contours", "dsm", "orthomosaic", "vegetation_index", "export")
+                           "dsm", "contours", "orthomosaic", "vegetation_index", "export")
     assert ALL_STAGE_VALUES[-1] == "deliver" and len(ALL_STAGE_VALUES) == 12
 
 
@@ -79,7 +79,7 @@ def test_dry_run_completo_roda_as_11_etapas_e_gera_arquivos_reais(proj):
     exp = next(r for r in results if r.stage == "export")
     assert len(exp.metrics["preview_bounds"]) == 4 and all(2.7 < lat < 3.0 and -60.9 < lon < -60.5 for lon, lat in exp.metrics["preview_bounds"])
     contours = next(r for r in results if r.stage == "contours")
-    assert contours.metrics["contours"]["depois"] > 0 and contours.metrics["mds_used"] is False
+    assert contours.metrics["contours"]["depois"] > 0 and contours.metrics["mds_used"] is True
     assert [a.code for a in contours.alerts][0] == "CONTOUR_RESULT"
     assert results[0].metrics["suggested_epsg"] == 31974 and results[1].metrics["crs_epsg"] == 31974
     state = ProjectState.load(proj / "proj" / "terraco_state.json")
@@ -110,8 +110,7 @@ def test_salvar_antes_do_mde_e_ordem_das_chamadas(proj):
     assert r.metrics["mdt_key"] == 3  # chave nova: as 1 e 2 já existiam no projeto
     # dsm também salva antes
     api2 = FakeMetashape()
-    run_stage(make_job(proj, "contours"), api2, dry_run=True)
-    run_stage(make_job(proj, "dsm"), api2, dry_run=True)
+    assert run_stage(make_job(proj, "dsm"), api2, dry_run=True).status == "done"
     n2 = [c[0] for c in api2.calls]
     assert n2.index("save") < n2.index("build_dem")
 
@@ -247,7 +246,7 @@ def test_estado_invalida_a_partir_de_uma_etapa(proj):
     run_all(proj)
     st = ProjectState.load(proj / "proj" / "terraco_state.json")
     st.invalidate_from("contours")
-    assert set(st.done) == set(STAGE_ORDER[:6]) and st.mdt_key == 1 and st.mds_key is None
+    assert set(st.done) == set(STAGE_ORDER[:7]) and st.mdt_key == 1 and st.mds_key == 2  # o MDS vem antes das curvas e sobrevive a elas
     assert next_stage(st, get_profile("topografia_plana")) == "contours"
     st.invalidate_from("dtm")
     assert st.mdt_key is None
@@ -321,6 +320,6 @@ def test_reprocessar_a_partir_de_uma_etapa_esquece_as_seguintes(proj):
     run_all(proj)
     job = make_job(proj, "dtm", options={"reprocess": True})
     r = run_stage(job, dry_run=True)
-    assert r.status == "done" and r.next_stage == "contours"
+    assert r.status == "done" and r.next_stage == "dsm"
     st = ProjectState.load(proj / "proj" / "terraco_state.json")
-    assert set(st.done) == set(STAGE_ORDER[:6]) and st.mds_key is None and st.mdt_key == 3
+    assert set(st.done) == set(STAGE_ORDER[:6]) and st.mds_key is None and st.mdt_key == 3  # refazer o MDT esquece o MDS

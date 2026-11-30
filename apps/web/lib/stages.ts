@@ -3,7 +3,7 @@ import type { JobStatus, ProjectStatus, Severity, Stage } from "./types";
 // As 11 etapas da especificação, na ordem (a "Linha de etapas" da tela W5). `deliver` é a entrega ao cliente.
 export const STAGE_ORDER: Stage[] = [
   "photo_check", "align", "optimize", "point_cloud", "classify_ground", "dtm",
-  "contours", "dsm", "orthomosaic", "vegetation_index", "export",
+  "dsm", "contours", "orthomosaic", "vegetation_index", "export",
 ];
 
 export const STAGE_LABEL: Record<Stage, string> = {

@@ -878,8 +878,8 @@ Para o Claude Code
 |#|`stage`|O que faz|Parâmetros do perfil<br>topografia_plana|Tempo no<br>piloto|
 |---|---|---|---|---|
 |5|`dtm`|MDE só com classe<br>Ground|interpolação ativada;<br>0,10 m; não substitui o<br>MDS|<1 min|
-|6|`contours`|Exporta o MDT e roda<br>a limpeza M1–M9|ver Limpeza de curvas|~3 s|
-|7|`dsm`|MDE com todas as<br>classes|interpolação<br>Extrapolada; resolução<br>automática (~3,6 cm)|<1 min|
+|6|`dsm`|MDE com todas as<br>classes|interpolação<br>Extrapolada; resolução<br>automática (~3,6 cm)|<1 min|
+|7|`contours`|Exporta o MDT (e o MDS) e<br>roda a limpeza M1–M9|ver Limpeza de curvas|~3 s|
 |8|`orthomosaic`|Ortomosaico sobre o<br>MDS|Mosaico; refinar linhas<br>de costura; preencher<br>buracos; pixel = GSD|~3 min|
 |9|`vegetation_index`|Calculadora raster|VARI = (B2 − B1) / (B2 +<br>B1 − B3); paleta −0,2 a<br>0,2|segundos|
 |10|`export`|GeoTIFF e relatório<br>PDF|ver Padrão de arquivos|~3 min|
@@ -888,7 +888,7 @@ Para o Claude Code
 
 - Salvar o .psx antes da etapa 5: o Metashape exige projeto salvo para MDE e ortomosaico. Modo demo não salva → bloquear com erro claro ( `LICENSE_DEMO` ). Cada etapa salva o projeto ao terminar, para poder retomar. 
 
-- O MDT da etapa 5 vira o MDE ativo; a etapa 7 gera o MDS e a etapa 8 usa o MDS. Guardar as chaves dos dois MDEs em `job.metrics` . 
+- O MDT da etapa 5 vira o MDE ativo; a etapa 6 gera o MDS; a etapa 7 (curvas) usa MDT e MDS, e a etapa 8 usa o MDS. **Ordem trocada em relação ao PDF original** (MDS antes das curvas): a suavização M3 precisa do MDS para achar a vegetação. Guardar as chaves dos dois MDEs em `job.metrics` . 
 
 ### Sistema de coordenadas automático (crs.py) 
 

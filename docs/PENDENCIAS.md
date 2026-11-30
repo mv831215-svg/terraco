@@ -34,11 +34,7 @@ silêncio**: tudo o que fugiu do texto ou que o texto deixou aberto está aqui.
 
 ## Pontos da especificação para você decidir
 
-1. **A etapa `contours` (6) vem antes de `dsm` (7), mas a limpeza M3 usa o MDS.** No piloto UFRR o resultado "15,5% tratado
-   como vegetação" só existe porque o MDS já estava pronto. Na ordem da spec, a primeira execução roda as curvas **sem**
-   o MDS (o painel/agente registram `mds_used: false` nas métricas). Opções: (a) trocar a ordem para MDS antes das curvas;
-   (b) gerar o MDS dentro da etapa `contours` quando faltar; (c) aceitar e reprocessar as curvas depois do MDS. Implementei
-   a ordem da spec; recomendo (a) ou (b).
+1. **Resolvido: MDS antes das curvas.** A ordem agora é `... dtm, dsm, contours, orthomosaic ...` (docs/especificacao.md atualizado). A limpeza M3 passa a receber o MDS na primeira execução (`mds_used: true`).
 2. **"608 → 14" depende das curvas brutas do Agisoft.** O pipeline não pede ao Metashape para gerar contornos; quando não há
    `.shp` bruto, o "antes" é o marching squares direto no MDT (`curvas_brutas_ms`), marcado como `antes_origem:
    "marching_squares"` no alerta `CONTOUR_RESULT`. Para igualar o piloto, exportar as curvas do Agisoft na etapa 6.

@@ -24,7 +24,7 @@ from .profiles import Profile, get_profile
 # As 11 etapas da especificação, na ordem. `deliver` existe no enum do banco mas é a entrega ao cliente (painel/agente).
 STAGE_ORDER: tuple[str, ...] = (
     "photo_check", "align", "optimize", "point_cloud", "classify_ground", "dtm",
-    "contours", "dsm", "orthomosaic", "vegetation_index", "export",
+    "dsm", "contours", "orthomosaic", "vegetation_index", "export",
 )
 ALL_STAGE_VALUES: tuple[str, ...] = STAGE_ORDER + ("deliver",)
 
