@@ -24,6 +24,7 @@
 
   --map-contour-index:#7A3E12; --map-contour-minor:#B8742E; --map-contour-removed:#DC2626;
   --map-vegetation:rgba(47,158,68,0.25); --map-flight-edge:#6D28D9; --map-low-confidence:rgba(180,83,9,0.30);
+  --map-spray:#FF4FD8; --map-spray-fill:rgba(255,79,216,0.38); --map-boundary:#FFFFFF;
   --vari-1:#8C510A; --vari-2:#D8B365; --vari-3:#F5F0DC; --vari-4:#91CF60; --vari-5:#1A9850;
 
   --font-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;

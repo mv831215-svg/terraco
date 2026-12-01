@@ -79,8 +79,34 @@ def _import(cs: ConfigStore, project_id: str, name: str) -> int:
         return 1
 
 
+def _spray() -> int:
+    """Procura manchas no mapa em alta resolução. Pedido em JSON na entrada padrão; progresso e resultado em linhas JSON."""
+    from terraco_pipeline import spray
+
+    try:
+        req = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        result = spray.detect(
+            Path(req["mbtiles"]), boundary=req.get("boundary"), sensitivity=req.get("sensitivity", "media"),
+            min_area_m2=req.get("min_area_m2"), margin_m=req.get("margin_m"),
+            progress=lambda p: _say(progress=round(p)),
+        )
+        _say(ok=True, result=result)
+        return 0
+    except spray.SprayError as e:
+        _say(error=str(e))
+        return 1
+    except MemoryError:
+        _say(error="A área é grande demais para a memória deste computador. Desenhe um talhão menor.")
+        return 1
+    except Exception as e:  # arquivo corrompido ou pedido inesperado: o programa mostra a mensagem
+        _say(error=f"Não consegui procurar as manchas: {e}")
+        return 1
+
+
 def run(args: argparse.Namespace, cs: ConfigStore, cfg: AgentConfig) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    if args.cmd == "spray-detect":
+        return _spray()
     if args.cmd == "local-setup":
         return _setup(cs, cfg, args.code)
     if args.cmd == "import-photos":

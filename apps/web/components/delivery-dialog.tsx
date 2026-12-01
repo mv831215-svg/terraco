@@ -12,12 +12,12 @@ export interface DeliveryOutput { id: string; label: string; filename: string; s
 export interface OpenAlert { id: string; title: string; message: string; severity: "info" | "warning" | "danger" }
 
 /** W10 — Conferir e entregar: checklist (alertas resolvidos), arquivos, validade do link, permitir download e mensagem. */
-export function DeliveryDialog({ projectId, projectName, openAlerts, outputs, defaultOpen = false }: { projectId: string; projectName: string; openAlerts: OpenAlert[]; outputs: DeliveryOutput[]; defaultOpen?: boolean }) {
+export function DeliveryDialog({ projectId, projectName, openAlerts, outputs, defaultOpen = false, variant = "primary" }: { variant?: "primary" | "secondary"; projectId: string; projectName: string; openAlerts: OpenAlert[]; outputs: DeliveryOutput[]; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const blocked = openAlerts.length > 0;
   return (
     <>
-      <Button variant="primary" onClick={() => setOpen(true)}>Conferir e entregar</Button>
+      <Button variant={variant} onClick={() => setOpen(true)}>Conferir e entregar</Button>
       <Modal open={open} onOpenChange={setOpen} size="form" title="Conferir e entregar" description={projectName}>
         <ActionForm action={createDeliveryAction} className="flex flex-col gap-5">
           <input type="hidden" name="project_id" value={projectId} />

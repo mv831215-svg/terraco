@@ -6,12 +6,21 @@ import { ProgressBar } from "@/components/ui/progress";
 import { FolderOpen, Plus } from "@/components/ui/icons";
 
 // Ponte com o programa instalado (apps/desktop/preload.js). No navegador comum ela não existe.
+export interface DetectResult {
+  features: Array<{ geometry: { coordinates: [number, number][][] } }>;
+  stats: { mapped_m2: number; spots: number; left_out: number; left_out_m2: number; resolution_m: number };
+}
 declare global {
   interface Window {
     aeromi?: {
       addPhotos: (projectId: string, projectName: string) => Promise<{ ok: boolean; count?: number; canceled?: boolean; error?: string }>;
       onImportProgress: (cb: (p: { projectId: string; done: number; total: number }) => void) => () => void;
       openFolder: (path: string) => Promise<{ ok: boolean; error?: string }>;
+      detectSpots: (projectId: string, options: { boundary: [number, number][] | null; sensitivity: string; min_area_m2: number; margin_m: number }) => Promise<{ ok: boolean; error?: string; result?: DetectResult }>;
+      onSpotProgress: (cb: (p: { projectId: string; percent: number }) => void) => () => void;
+      exportSpray: (projectId: string) => Promise<{ ok: boolean; canceled?: boolean; error?: string; folder?: string; count?: number }>;
+      exportFiles: (projectId: string, ids: string[]) => Promise<{ ok: boolean; canceled?: boolean; error?: string; folder?: string; count?: number }>;
+      onExportProgress: (cb: (p: { projectId: string; percent: number; file: string }) => void) => () => void;
     };
   }
 }

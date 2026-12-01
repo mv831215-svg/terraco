@@ -15,7 +15,7 @@ module.exports = {
       danger:  { DEFAULT:"var(--danger)",  bg:"var(--danger-bg)",  border:"var(--danger-border)" },
       info:    { DEFAULT:"var(--info)",    bg:"var(--info-bg)",    border:"var(--info-border)" },
       running: { DEFAULT:"var(--running)", bg:"var(--running-bg)", border:"var(--running-border)" },
-      map: { "contour-index":"var(--map-contour-index)", "contour-minor":"var(--map-contour-minor)", "contour-removed":"var(--map-contour-removed)", vegetation:"var(--map-vegetation)", "flight-edge":"var(--map-flight-edge)" },
+      map: { "contour-index":"var(--map-contour-index)", "contour-minor":"var(--map-contour-minor)", "contour-removed":"var(--map-contour-removed)", vegetation:"var(--map-vegetation)", spray:"var(--map-spray)", "spray-fill":"var(--map-spray-fill)", boundary:"var(--map-boundary)", "flight-edge":"var(--map-flight-edge)" },
     },
     fontFamily: { sans:["var(--font-sans)"], mono:["var(--font-mono)"] },
     fontSize: { xs:["12px","16px"], sm:["13px","18px"], md:["14px","20px"], lg:["16px","22px"], xl:["18px","24px"], "2xl":["22px","28px"], "3xl":

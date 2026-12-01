@@ -76,6 +76,9 @@ Tudo está em docs/especificacao.md. Leia a seção indicada antes de cada taref
 - Textos de alerta: só `terraco_pipeline/alerts.py` (tabela fixa). Números em pt-BR (vírgula decimal).
 - Visual aprovado em 30/11/2026: escuro por padrão, menu no topo, destaque na visão geral (`components/hero.tsx`). Um
   trecho com `data-theme="dark"` fica escuro mesmo no tema claro; a marca própria entra por `brandCss` em `.brand-scope`.
+- Aplicação localizada (taxa fixa): busca em `terraco_pipeline/spray.py` (valores em `pulverizacao_padrao.json`, com
+  cópia em `apps/web/lib/data/spray-defaults.json`); contas e arquivos para o drone em `apps/web/lib/spray.ts`. O plano
+  fica em um arquivo por projeto (`TERRACO_DATA_DIR/spray/`), fora do `db.json`, que é lido a cada bloco do mapa.
 - Design: `pnpm lint` roda `scripts/check-design.mjs` (falha com cor escrita à mão ou classe de cor padrão do Tailwind).
   O Tailwind do painel não tem paleta padrão: só os tokens.
 - Painel em modo demonstração guarda as mesmas tabelas num JSON (`TERRACO_DATA_DIR`); trocar por Supabase = reescrever

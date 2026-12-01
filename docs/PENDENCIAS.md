@@ -91,6 +91,18 @@ A exportação passou a gerar `<PROJETO>_mapa.mbtiles` (WebP, até o zoom mais p
 falhou no UFRR com o erro 1224 do Windows (arquivo aberto em outro programa, não identificado). O painel on-line segue
 com a prévia reduzida; o tipo `map_tiles` não sobe para a nuvem.
 
+## Aplicação localizada e exportação de dados (01/12/2026, pedido do operador; prévia aprovada)
+
+Aba "Pulverização" e botão "Exportar dados" (docs/especificacao.md, "Aplicação localizada"). Verificado: busca no UFRR
+real em cerca de 3 s; testes da busca com mapa sintético (rodados sem pytest, que não está instalado); 63 testes
+Vitest; roteiro no programa compilado (desenhar, apagar, desfazer, taxa, gravação em pasta, cópia dos dados); os
+Shapefiles exportados abriram no importador do Metashape com os atributos.
+
+**Falta confirmar com o equipamento:** nenhum arquivo foi importado num controle de drone. O caminho `DJI/ShapeFile` e
+o Shapefile com vários polígonos vêm de documentação de terceiros (PIX4Dfields e ferramenta comunitária), não da DJI.
+XAG não foi pesquisado. A posição do mapa sem RTK/pontos de controle pode errar metros: avaliar um ajuste de
+deslocamento. Sensibilidade validada só em solo seco (UFRR). A migração `spray_plans` do Supabase não foi executada.
+
 ## O que NÃO foi feito
 
 - **T1.3 — validação com o piloto.** O UFRR rodou sem o painel (ver acima); as curvas saíram 11, não 14.

@@ -24,7 +24,7 @@ dev = ["pytest", "matplotlib"]
 include = ["terraco_pipeline*"]
 
 [tool.setuptools.package-data]
-terraco_pipeline = ["perfis_padrao.json"]
+terraco_pipeline = ["perfis_padrao.json", "pulverizacao_padrao.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

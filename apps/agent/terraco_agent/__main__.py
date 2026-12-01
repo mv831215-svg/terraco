@@ -37,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     ip.add_argument("project_id")
     ip.add_argument("--name", required=True)
     sub.add_parser("photo-source", help="pasta sugerida para escolher as fotos (cartão do drone, se houver)")
+    sub.add_parser("spray-detect", help="aplicação localizada: procura manchas no mapa (pedido JSON na entrada padrão)")
     sub.add_parser("status")
     sub.add_parser("waiting", help="lista (JSON) os projetos que esperam a pasta das fotos")
     f = sub.add_parser("folder", help="escolhe a pasta das fotos de um projeto criado no painel")
@@ -57,13 +58,13 @@ def main(argv: list[str] | None = None) -> int:
         cfg.dry_run = True
     if getattr(a, "work_dir", None):
         cfg.work_dir = a.work_dir
-    if a.cmd not in ("import-photos", "photo-source"):  # não disputar o config.json com o serviço que está rodando
+    if a.cmd not in ("import-photos", "photo-source", "spray-detect"):  # não disputar o config.json com o serviço que está rodando
         cs.save(cfg)
     if a.cmd == "app":
         from . import desktop
 
         return desktop.main(a.home, show=a.show)
-    if a.cmd in ("local-setup", "import-photos", "photo-source"):
+    if a.cmd in ("local-setup", "import-photos", "photo-source", "spray-detect"):
         from . import local
 
         return local.run(a, cs, cfg)

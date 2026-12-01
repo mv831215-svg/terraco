@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { cancelJobAction, pauseAction, reprocessAction, requestMapAction, resolveAlertAction, uploadOutputAction } from "@/app/actions";
 import { PageHeader } from "@/components/app-shell";
 import { DeliveryDialog } from "@/components/delivery-dialog";
+import { ExportData } from "@/components/export-data";
+import { SprayEditor } from "@/components/spray-editor";
+import { sprayPlan } from "@/lib/server/spray";
 import { AddPhotos, OpenFolder } from "@/components/desktop";
 import { Live } from "@/components/live";
 import { MapView } from "@/components/map-view";
@@ -26,7 +29,7 @@ import { DELIVERABLE_OUTPUTS, JOB_STATUS, OUTPUT_LABEL, PROJECT_STATUS, SEVERITY
 import type { Job, Stage } from "@/lib/types";
 
 type SP = Promise<{ aba?: string; etapa?: string; entregar?: string }>;
-const TABS = [["mapa", "Mapa"], ["etapas", "Etapas"], ["alertas", "Alertas"], ["arquivos", "Arquivos"], ["registro", "Registro"]] as const;
+const TABS = [["mapa", "Mapa"], ["pulverizacao", "Pulverização"], ["etapas", "Etapas"], ["alertas", "Alertas"], ["arquivos", "Arquivos"], ["registro", "Registro"]] as const;
 
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
   const s = await requireSession();
@@ -66,6 +69,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const tiles = local ? tileSet(s.org.id, p.id) : null;
   const lowResolution = local && !tiles && !running && p.status !== "queued" && Boolean(prev) && Boolean(exportJob);
   const resultFile = outputs.find((o) => o.type === "orthomosaic_tif" && o.local_path) ?? outputs.find((o) => o.local_path);
+  // os valores de índice vêm desmarcados: o arquivo é grande e raramente vai para o cliente
+  const exportItems = outputs.filter((o) => DELIVERABLE_OUTPUTS.has(o.type) && o.local_path)
+    .map((o) => ({ id: o.id, label: OUTPUT_LABEL[o.type] ?? o.type, filename: o.filename, size: o.size_bytes, checked: o.type !== "vari_values_tif" }));
 
   return (
     <>
@@ -80,8 +86,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         </span>}
         actions={<>
           {["running", "queued", "draft"].includes(p.status) && <form action={pauseAction.bind(null, p.id, !p.paused)}><Button type="submit" variant="secondary">{p.paused ? "Retomar" : "Pausar"}</Button></form>}
-          {local && canDeliver && resultFile?.local_path && <OpenFolder path={resultFile.local_path} label="Abrir pasta dos resultados" variant="primary" />}
-          {!local && canDeliver && <DeliveryDialog projectId={p.id} projectName={p.name} defaultOpen={q.entregar === "1"} openAlerts={needReview.map((a) => ({ id: a.id, title: a.title, message: a.message, severity: a.severity }))}
+          {local && canDeliver && resultFile?.local_path && <OpenFolder path={resultFile.local_path} label="Abrir pasta dos resultados" variant="secondary" />}
+          {local && canDeliver && exportItems.length > 0 && <ExportData projectId={p.id} items={exportItems} variant={aba === "pulverizacao" ? "secondary" : "primary"} />}
+          {!local && canDeliver && <DeliveryDialog variant={aba === "pulverizacao" ? "secondary" : "primary"} projectId={p.id} projectName={p.name} defaultOpen={q.entregar === "1"} openAlerts={needReview.map((a) => ({ id: a.id, title: a.title, message: a.message, severity: a.severity }))}
             outputs={outputs.filter((o) => DELIVERABLE_OUTPUTS.has(o.type)).map((o) => ({ id: o.id, label: OUTPUT_LABEL[o.type] ?? o.type, filename: o.filename, size: o.size_bytes, onCloud: Boolean(o.storage_path) }))} />}
         </>}
       />
@@ -171,6 +178,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </div>
         </div>
       )}
+
+      {aba === "pulverizacao" && (prev || tiles
+        ? <SprayEditor projectId={p.id} initial={sprayPlan(s.org.id, p.id)} tiles={tiles} imageUrl={prev ? signedUrl(prev.id, "GET", 900) : null} imageCorners={corners} canDetect={Boolean(tiles)} local={local} />
+        : <EmptyState title="A pulverização precisa do mapa">Assim que a exportação terminar, você marca aqui o talhão e as manchas a pulverizar.</EmptyState>)}
 
       {aba === "etapas" && (() => {
         const j = latest(selected);

@@ -6,6 +6,8 @@ const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const { Transform } = require("node:stream");
+const { pipeline } = require("node:stream/promises");
 
 app.setName("Aeromi");
 if (process.env.AEROMI_DATA) app.setPath("userData", process.env.AEROMI_DATA); // testes: dados separados
@@ -191,6 +193,124 @@ ipcMain.handle("open-folder", async (event, target) => {
   return { ok: false, error: "O arquivo não está mais neste lugar." };
 });
 
+// ---------------------------------------------------------------- aplicação localizada e exportação de dados
+const isId = (v) => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v);
+
+async function panelJson(route) {
+  const r = await api(route);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error ?? "O painel não respondeu.");
+  return body;
+}
+
+/** Pasta de destino escolhida pelo operador (cartão SD, pendrive ou qualquer pasta). null = desistiu. */
+async function pickFolder(title, buttonLabel) {
+  if (process.env.AEROMI_TESTE_DESTINO) return process.env.AEROMI_TESTE_DESTINO; // teste automático
+  const picked = await dialog.showOpenDialog(win, { title, buttonLabel, properties: ["openDirectory", "createDirectory"] });
+  return picked.canceled ? null : picked.filePaths[0];
+}
+
+const showFolder = (folder) => { if (!process.env.AEROMI_TESTE_DESTINO) shell.openPath(folder); };
+
+const friendly = (e) => ({
+  ENOSPC: "Não há espaço suficiente no destino.", EPERM: "O Windows não deixou gravar neste destino.", EACCES: "O Windows não deixou gravar neste destino.",
+  EROFS: "O destino está protegido contra gravação (confira a trava do cartão).", EFBIG: "O arquivo é grande demais para este pendrive (formato FAT32).",
+  EEXIST: "Já existe um arquivo com o mesmo nome no destino. Tente de novo.",
+}[e?.code] ?? e?.message ?? String(e));
+
+ipcMain.handle("detect-spots", async (event, projectId, options) => {
+  if (!fromPanel(event) || !isId(projectId) || typeof options !== "object" || !options) return { ok: false, error: "Pedido inválido." };
+  try {
+    const info = await panelJson(`/api/local/project-files?project=${projectId}`);
+    const tiles = info.files.find((f) => f.type === "map_tiles");
+    if (!tiles || !inside(FILES, path.resolve(tiles.path)) || !fs.existsSync(tiles.path)) return { ok: false, error: "Gere o mapa em alta resolução deste projeto antes de procurar as manchas." };
+    const { boundary, sensitivity, min_area_m2, margin_m } = options;
+    const result = await pyJson(["spray-detect"], {
+      input: JSON.stringify({ mbtiles: tiles.path, boundary, sensitivity, min_area_m2, margin_m }),
+      onLine: (o) => { if (typeof o.progress === "number") event.sender.send("spot-progress", { projectId, percent: o.progress }); },
+    });
+    const last = result.lines.at(-1);
+    if (result.code === 0 && last?.ok) return { ok: true, result: last.result };
+    log(`busca de manchas falhou: ${last?.error ?? result.errors.slice(-800)}`);
+    return { ok: false, error: last?.error ?? "Não consegui procurar as manchas." };
+  } catch (e) {
+    log(`busca de manchas: ${e}`);
+    return { ok: false, error: friendly(e) };
+  }
+});
+
+ipcMain.handle("export-spray", async (event, projectId) => {
+  if (!fromPanel(event) || !isId(projectId)) return { ok: false, error: "Pedido inválido." };
+  try {
+    const { files } = await panelJson(`/api/local/spray-export?project=${projectId}`);
+    let base = await pickFolder("Escolha o cartão SD do controle (ou uma pasta)", "Gravar aqui");
+    if (!base) return { ok: false, canceled: true };
+    // se a pessoa entrou na pasta DJI do cartão, não criar DJI\DJI
+    if (/^shapefile$/i.test(path.basename(base)) && /^dji$/i.test(path.basename(path.dirname(base)))) base = path.dirname(path.dirname(base));
+    else if (/^dji$/i.test(path.basename(base))) base = path.dirname(base);
+    for (const f of files) {
+      const target = path.resolve(base, f.path);
+      if (!inside(path.resolve(base), target)) throw new Error("Nome de arquivo inválido.");
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, Buffer.from(f.data, "base64"), { flag: "wx" }); // nunca substitui o que já está no cartão
+    }
+    showFolder(base);
+    return { ok: true, folder: base, count: files.length };
+  } catch (e) {
+    log(`exportação para o drone: ${e}`);
+    return { ok: false, error: friendly(e) };
+  }
+});
+
+let exporting = false;
+ipcMain.handle("export-files", async (event, projectId, ids) => {
+  if (!fromPanel(event) || !isId(projectId) || !Array.isArray(ids) || !ids.every(isId)) return { ok: false, error: "Pedido inválido." };
+  if (exporting) return { ok: false, error: "Já há uma cópia em andamento." };
+  exporting = true;
+  try {
+    const info = await panelJson(`/api/local/project-files?project=${projectId}`);
+    const files = info.files.filter((f) => ids.includes(f.id) && inside(FILES, path.resolve(f.path)));
+    const missing = files.filter((f) => !fs.existsSync(f.path));
+    if (!files.length || missing.length) return { ok: false, error: missing.length ? `Arquivo não encontrado: ${missing[0].filename}` : "Escolha ao menos um arquivo." };
+    const base = await pickFolder("Escolha onde copiar os dados do projeto", "Copiar para cá");
+    if (!base) return { ok: false, canceled: true };
+    const total = files.reduce((s, f) => s + fs.statSync(f.path).size, 0);
+    try {
+      const disk = fs.statfsSync(base);
+      if (disk.bavail * disk.bsize < total) return { ok: false, error: "Não há espaço suficiente no destino." };
+    } catch { /* destino que não informa o espaço: a cópia avisa se faltar */ }
+    const d = new Date();
+    const two = (n) => String(n).padStart(2, "0");
+    const dest = path.join(base, `Aeromi_${info.name}_${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`);
+    fs.mkdirSync(dest);
+    let done = 0;
+    let told = 0;
+    for (const f of files) {
+      const target = path.join(dest, path.basename(f.path));
+      try {
+        const count = new Transform({
+          transform(chunk, _enc, next) {
+            done += chunk.length;
+            if (Date.now() - told > 250) { told = Date.now(); event.sender.send("export-progress", { projectId, percent: (100 * done) / Math.max(total, 1), file: f.filename }); }
+            next(null, chunk);
+          },
+        });
+        await pipeline(fs.createReadStream(f.path), count, fs.createWriteStream(target, { flags: "wx" }));
+      } catch (e) {
+        fs.rmSync(target, { force: true }); // não deixar arquivo pela metade
+        throw e;
+      }
+    }
+    showFolder(dest);
+    return { ok: true, folder: dest, count: files.length };
+  } catch (e) {
+    log(`exportação dos dados: ${e}`);
+    return { ok: false, error: friendly(e) };
+  } finally {
+    exporting = false;
+  }
+});
+
 // Janela grande, interface maior: acompanha o tamanho da janela. Ctrl +, Ctrl − e Ctrl 0 ajustam; F11 é tela cheia.
 const zoomFile = () => path.join(DATA, "zoom.json");
 let userZoom = 1;
@@ -229,10 +349,10 @@ function createWindow() {
   });
   win.webContents.on("will-navigate", (e, to) => { if (!to.startsWith(url + "/")) e.preventDefault(); });
   win.on("close", (e) => {
-    if (quitting || !running) return;
+    if (quitting || (!running && !exporting)) return;
     e.preventDefault(); // processando: fecha só a janela
     win.hide();
-    tray?.displayBalloon({ title: "Aeromi", content: "O processamento continua. Abra de novo pelo ícone ao lado do relógio." });
+    tray?.displayBalloon({ title: "Aeromi", content: "O trabalho continua. Abra de novo pelo ícone ao lado do relógio." });
   });
   win.on("closed", () => { win = null; if (!quitting) app.quit(); });
   win.loadFile(path.join(__dirname, "splash.html"));
@@ -262,6 +382,11 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on("second-instance", showWindow);
   app.on("before-quit", (e) => {
+    if (!quitting && exporting) {
+      e.preventDefault();
+      dialog.showMessageBoxSync({ type: "info", title: "Aeromi", message: "Ainda estou copiando os arquivos.", detail: "Espere a cópia terminar antes de sair e de retirar o pendrive." });
+      return;
+    }
     if (!quitting && running) {
       const choice = dialog.showMessageBoxSync({
         type: "warning", title: "Aeromi", message: "Há um processamento em andamento.",

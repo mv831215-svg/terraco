@@ -1012,6 +1012,21 @@ Para o Claude Code
 
 `<PROJETO>_<produto>.<ext>` na pasta `saida/` : `_ortomosaico.tif` , `_MDT.tif` , `_MDS.tif` , `_VARI_cores.tif` , `_VARI_valores.tif` , `_curvas.shp/.dxf/.geojson` , `_curvas_comparacao.png` , `_relatorio.pdf` , `_previa.webp` . GeoTIFF com LZW, tiled, overviews e canal alfa; MDE com nodata −32767; sistema do projeto. 
 
+### Aplicação localizada em taxa fixa (acrescentada em 01/12/2026, pedido do operador)
+
+Aba "Pulverização" do projeto (`/projetos/{id}?aba=pulverizacao`). O operador marca as áreas a pulverizar e informa uma
+única taxa (L/ha); não há taxa variável.
+
+- **Talhão** (opcional): polígono desenhado no mapa; limita a busca e serve de área de referência.
+- **Busca automática** (só no programa instalado, sobre `<PROJETO>_mapa.mbtiles`): excesso de verde
+  (2g − r − b)/(r+g+b), para verde sobre solo exposto. Parâmetros: sensibilidade, menor mancha (m²) e margem (m), com
+  valores iniciais em `pulverizacao_padrao.json`. Não separa planta daninha de cultura.
+- **Revisão**: desenhar e apagar manchas; desfazer. O plano é salvo sozinho (um por projeto, tabela `spray_plans`).
+- **Exportação**: `DJI/ShapeFile/<PROJETO>_manchas_<data-hora>.shp/.shx/.dbf/.prj` (polígonos, WGS 84; campos ID,
+  AREA_M2, TAXA_L_HA, CALDA_L) e `_talhao_`, mais pasta `Aeromi_<PROJETO>_<data-hora>/` com KML, GeoJSON, CSV e
+  LEIA-ME. No programa grava no cartão SD sem substituir arquivos; no site baixa um ZIP.
+- **Exportar dados** (programa instalado): copia os resultados escolhidos para uma pasta, pendrive ou HD externo.
+
 ### A validar no Metashape (antes de fechar a fase 1) 
 
 - Rodar `run_stage.py` pelo módulo Python e por `metashape.exe -r` (com `-platform offscreen` ). 

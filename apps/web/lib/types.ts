@@ -56,6 +56,16 @@ export interface Subscription { org_id: string; plan: Plan; machines_limit: numb
 export interface AuditLog { id: string; org_id: string; user_id: string | null; action: string; entity: string | null; entity_id: string | null; data: Record<string, unknown>; created_at: string }
 export interface LogLine { id: string; org_id: string; project_id: string; ts: string; level: "info" | "warning" | "error"; text: string }
 
+export type LngLat = [number, number];
+/** Mancha a pulverizar: o primeiro anel é o contorno; os demais são buracos. */
+export interface Spot { rings: LngLat[][]; source: "auto" | "manual" }
+export type Sensitivity = "baixa" | "media" | "alta";
+/** Aplicação localizada em taxa fixa: um plano por projeto. */
+export interface SprayPlan {
+  project_id: string; org_id: string; boundary: LngLat[] | null; spots: Spot[]; rate_l_ha: number;
+  sensitivity: Sensitivity; min_area_m2: number; margin_m: number; mapped_m2: number | null; updated_at: string;
+}
+
 export interface DB {
   organizations: Org[]; users: User[]; memberships: Membership[]; machines: Machine[]; clients: Client[];
   processing_profiles: Profile[]; projects: Project[]; jobs: Job[]; alerts: Alert[]; outputs: Output[];

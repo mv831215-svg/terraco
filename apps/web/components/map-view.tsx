@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Ruler } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { num } from "@/lib/format";
+import { addBaseLayers, cssVar } from "@/lib/map-base";
 
 export interface MapProps {
   geojsonUrl?: string | null;
@@ -14,8 +15,6 @@ export interface MapProps {
   height?: number | string;
 }
 type Layer = "ortho" | "contours" | "compare";
-
-const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /** Mapa MapLibre: ortomosaico (prévia), curvas mestras/intermediárias (cores dos tokens), brutas tracejadas no "Comparar" e medição. */
 export function MapView({ geojsonUrl, imageUrl, imageCorners, tiles, controls = true, height = "100%" }: MapProps) {
@@ -44,18 +43,7 @@ export function MapView({ geojsonUrl, imageUrl, imageCorners, tiles, controls = 
         map.on("load", async () => {
           let bounds: [[number, number], [number, number]] | null = null;
           const extend = (lon: number, lat: number) => { bounds = bounds ? [[Math.min(bounds[0][0], lon), Math.min(bounds[0][1], lat)], [Math.max(bounds[1][0], lon), Math.max(bounds[1][1], lat)]] : [[lon, lat], [lon, lat]]; };
-          if (imageUrl && imageCorners?.length === 4) {
-            map.addSource("ortho", { type: "image", url: imageUrl, coordinates: imageCorners as [[number, number], [number, number], [number, number], [number, number]] });
-            map.addLayer({ id: "ortho", type: "raster", source: "ortho", paint: { "raster-fade-duration": 0 } });
-            imageCorners.forEach(([lo, la]) => extend(lo, la));
-          }
-          if (tiles) { // por cima da prévia, que continua visível quando se afasta além do primeiro nível
-            map.addSource("blocos", { type: "raster", tiles: [window.location.origin + tiles.url], // em tela ampliada, pede o nível seguinte para o mapa não amaciar
-              tileSize: Math.round(256 / Math.min(2, Math.max(1, window.devicePixelRatio))), bounds: tiles.bounds, minzoom: tiles.minzoom, maxzoom: tiles.maxzoom });
-            map.addLayer({ id: "blocos", type: "raster", source: "blocos" });
-            extend(tiles.bounds[0], tiles.bounds[1]);
-            extend(tiles.bounds[2], tiles.bounds[3]);
-          }
+          addBaseLayers(map, { tiles, imageUrl, imageCorners }, extend);
           if (geojsonUrl) {
             const gj = await (await fetch(geojsonUrl)).json();
             for (const f of gj.features as Array<{ geometry: { coordinates: [number, number][] }; properties: { tipo: string; elev: number } }>) f.geometry.coordinates.forEach(([lo, la]) => extend(lo, la));

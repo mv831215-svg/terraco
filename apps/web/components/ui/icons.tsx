@@ -1,6 +1,6 @@
 import {
   CircleCheck, CircleX, Clock, FileText, FolderOpen, Info, ListOrdered, LoaderCircle, MonitorSmartphone, Send, Settings,
-  SlidersHorizontal, TriangleAlert, Users, LayoutDashboard, Building2, Moon, Sun, Menu, X, Plus, ChevronRight, Download, Copy, Ruler, Layers,
+  SlidersHorizontal, TriangleAlert, Users, LayoutDashboard, Building2, Moon, Sun, Menu, X, Plus, ChevronRight, Download, Copy, Ruler, Layers, Pentagon, PenLine, Eraser, Search, Undo2, Check,
 } from "lucide-react";
 import type { IconName } from "@/lib/stages";
 
@@ -16,4 +16,4 @@ export const NavIcons = {
   overview: LayoutDashboard, projects: FolderOpen, queue: ListOrdered, machines: MonitorSmartphone, profiles: SlidersHorizontal,
   clients: Users, deliveries: Send, settings: Settings, reseller: Building2,
 };
-export { Moon, Sun, Menu, X, Plus, ChevronRight, Download, Copy, Ruler, Layers, TriangleAlert, CircleCheck, CircleX, FolderOpen };
+export { Moon, Sun, Menu, X, Plus, ChevronRight, Download, Copy, Ruler, Layers, TriangleAlert, CircleCheck, CircleX, FolderOpen, Pentagon, PenLine, Eraser, Search, Undo2, Check };

@@ -1,0 +1,11 @@
+{
+  "_nota": "Valores iniciais da busca de manchas (aplicação localizada). Ajustados no voo UFRR/Boa Vista, solo seco; não validados em lavoura nem com drone de pulverização.",
+  "sensibilidade": { "baixa": 0.12, "media": 0.08, "alta": 0.05 },
+  "resolucao_m": 0.07,
+  "max_megapixels": 100,
+  "brilho_minimo": 60,
+  "mancha_minima_m2": 0.5,
+  "margem_m": 1.0,
+  "simplificar_px": 1.0,
+  "max_manchas": 1500
+}
