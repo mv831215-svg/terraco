@@ -1,6 +1,6 @@
-﻿# Terraço - instala e conecta o agente neste computador (Windows).
-# Faz tudo sozinho: confere Python e Git, baixa o Terraço, instala, conecta ao painel,
-# abre uma janela para você escolher a pasta das fotos e deixa o agente processando.
+﻿# Aeromi - instala e conecta o agente neste computador (Windows).
+# Faz tudo sozinho: confere Python e Git, baixa o Aeromi, instala, cria os atalhos e liga o agente em segundo plano.
+# O código de conexão e as fotos são pedidos pelo próprio agente, em janelas (sem digitar nada aqui).
 param(
   [string]$Painel = "https://terraco-demo.onrender.com",
   [switch]$Simulado   # usa um Agisoft de mentira (para testar sem a licença)
@@ -32,7 +32,7 @@ if (-not $pyInfo)  { throw "Instalei o Python, mas preciso que você feche esta 
 $py = $pyInfo.c; $pyArgs = $pyInfo.a
 Write-Host ("Python OK: " + (& $py @($pyArgs) --version))
 
-Passo "2/6  Baixando o Terraço (o GitHub pode pedir login no navegador)"
+Passo "2/6  Baixando o Aeromi (o GitHub pode pedir login no navegador)"
 if (Test-Path "$Destino\.git") { git -C $Destino fetch origin; git -C $Destino checkout instalador; git -C $Destino pull }
 else { git clone -b instalador https://github.com/mv831215-svg/terraco $Destino }
 
@@ -43,47 +43,24 @@ if (-not (Test-Path $vpy)) { throw "O ambiente do Python não foi criado. Apague
 & $vpy -m pip install --quiet --upgrade pip
 & $vpy -m pip install --quiet -e "$Destino\packages\pipeline" -e "$Destino\apps\agent"
 
-Passo "4/6  Conectando ao painel"
-$cfgArq = Join-Path $env:APPDATA "Terraco\config.json"
-$jaPareada = (Test-Path $cfgArq) -and ((Get-Content $cfgArq -Raw) -match '"agent_token":\s*"')
-Write-Host "No painel da SUA conta: Máquinas > Conectar máquina. Copie o código de 6 dígitos."
-if ($jaPareada) {
-  Write-Host "Esta máquina já está conectada a uma conta." -ForegroundColor Yellow
-  $codigo = (Read-Host "Para trocar de conta digite um código novo; para manter, só aperte Enter").Trim()
-} else {
-  $codigo = (Read-Host "Digite o código").Trim()
-}
-if ($codigo) {
-  $extra = @(); if ($Simulado) { $extra += "--dry-run" }
-  & $vpy -m terraco_agent pair $codigo --panel $Painel --name $env:COMPUTERNAME @extra
-  if ($LASTEXITCODE -ne 0) { throw "Não consegui conectar. Gere um código novo no painel e tente de novo." }
-}
+Passo "4/6  Desligando a versão anterior do agente, se estiver aberta"
+Get-CimInstance Win32_Process -Filter "Name like 'python%'" |
+  Where-Object { $_.CommandLine -match '-m terraco_agent (app|run)' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-Passo "5/6  Iniciando o agente em segundo plano"
-$agente = Start-Process -FilePath $vpy -ArgumentList @("-m","terraco_agent","run") -WindowStyle Minimized -PassThru
-Add-Type -AssemblyName System.Windows.Forms
-
-Passo "6/6  Vigiando projetos novos (deixe esta janela aberta; Ctrl+C para parar)"
-Write-Host "Crie o projeto no painel (Novo projeto). Quando ele chegar aqui, abro a janela para você escolher a pasta das fotos."
-$jaPerguntei = @{}
-try {
-  while ($true) {
-    $lista = $null
-    try { $lista = (& $vpy -m terraco_agent waiting 2>$null) | ConvertFrom-Json } catch { }
-    foreach ($p in @($lista)) {
-      if (-not $p -or $jaPerguntei.ContainsKey($p.project_id)) { continue }
-      $jaPerguntei[$p.project_id] = $true
-      $d = New-Object System.Windows.Forms.FolderBrowserDialog
-      $d.Description = "Escolha a pasta com as fotos do projeto: " + $p.name
-      $d.ShowNewFolderButton = $false
-      $dono = New-Object System.Windows.Forms.Form; $dono.TopMost = $true; $dono.ShowInTaskbar = $false
-      if ($d.ShowDialog($dono) -eq "OK") {
-        & $vpy -m terraco_agent folder $p.project_id $d.SelectedPath
-        Write-Host ("Pasta registrada para " + $p.name + ". O processamento começa sozinho.") -ForegroundColor Green
-      } else { Write-Host ("Pulei o projeto " + $p.name + " (feche e abra o instalador para escolher depois).") -ForegroundColor Yellow }
-    }
-    Start-Sleep -Seconds 10
-  }
-} finally {
-  if ($agente -and -not $agente.HasExited) { Stop-Process -Id $agente.Id -Force }
+Passo "5/6  Criando os atalhos (área de trabalho e início automático com o Windows)"
+$vpyw = "$Destino\.venv\Scripts\pythonw.exe"
+$shell = New-Object -ComObject WScript.Shell
+function NovoAtalho($pasta, $argumentos) {
+  $a = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath($pasta)) "Aeromi.lnk"))
+  $a.TargetPath = $vpyw; $a.Arguments = $argumentos; $a.WorkingDirectory = $Destino; $a.Description = "Agente do Aeromi"
+  $a.Save()
 }
+NovoAtalho "Desktop" "-m terraco_agent app --show"
+NovoAtalho "Startup" "-m terraco_agent app"
+
+Passo "6/6  Ligando o Aeromi"
+$argumentos = @("-m","terraco_agent","app","--show","--panel",$Painel); if ($Simulado) { $argumentos += "--dry-run" }
+Start-Process -FilePath $vpyw -ArgumentList $argumentos -WorkingDirectory $Destino
+Write-Host "Pronto. O Aeromi abre sozinho junto com o Windows e pede o que precisar em janelas." -ForegroundColor Green
+Write-Host "Esta janela pode ser fechada."

@@ -13,7 +13,7 @@ import { read } from "@/lib/server/db";
 import { deliveryState } from "@/lib/server/store";
 import { dateOnly } from "@/lib/format";
 
-export const metadata = { title: "Entregas · Terraço" };
+export const metadata = { title: "Entregas · Aeromi" };
 
 export default async function DeliveriesPage() {
   const s = await requireSession();

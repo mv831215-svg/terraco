@@ -1,4 +1,4 @@
-"""python -m terraco_agent <comando>: pair | run | once | status | new-project"""
+"""python -m terraco_agent <comando>: app | pair | run | once | status | new-project"""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ from .service import AgentService
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="terraco_agent", description="Agente local do Terraço")
+    ap = argparse.ArgumentParser(prog="terraco_agent", description="Agente local do Aeromi")
     ap.add_argument("--home", help="pasta de dados do agente (padrão: %%APPDATA%%\\Terraco)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("pair", help="conecta esta máquina ao painel com o código de 6 dígitos")
@@ -23,6 +23,10 @@ def main(argv: list[str] | None = None) -> int:
         r = sub.add_parser(name, help="serviço contínuo" if name == "run" else "processa a fila uma vez e sai")
         r.add_argument("--dry-run", action="store_true")
         r.add_argument("--panel")
+    g = sub.add_parser("app", help="agente em segundo plano com janelas (use com pythonw; não precisa de terminal)")
+    g.add_argument("--show", action="store_true", help="abre a janela de situação")
+    g.add_argument("--dry-run", action="store_true")
+    g.add_argument("--panel")
     sub.add_parser("status")
     sub.add_parser("waiting", help="lista (JSON) os projetos que esperam a pasta das fotos")
     f = sub.add_parser("folder", help="escolhe a pasta das fotos de um projeto criado no painel")
@@ -42,6 +46,10 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(a, "dry_run", False):
         cfg.dry_run = True
     cs.save(cfg)
+    if a.cmd == "app":
+        from . import desktop
+
+        return desktop.main(a.home, show=a.show)
     svc = AgentService(a.home, config=cfg)
     try:
         if a.cmd == "pair":

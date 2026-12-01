@@ -9,8 +9,7 @@ def ler_geotiff(caminho):
     try:
         z = p.asarray().astype(np.float64)
     except ValueError:  # compressão sem o pacote imagecodecs: lê pelo Pillow
-        from PIL import Image
-        z = np.array(Image.open(caminho)).astype(np.float64)
+        z = _ler_pelo_pillow(caminho).astype(np.float64)
     sx, sy, _ = p.tags["ModelPixelScaleTag"].value
     tp = p.tags["ModelTiepointTag"].value
     x0, y0 = tp[3] - tp[0] * sx, tp[4] + tp[1] * sy
@@ -19,6 +18,18 @@ def ler_geotiff(caminho):
         z[z == nodata] = np.nan
     z[z < -1e4] = np.nan
     return z, (x0, y0, sx, sy)
+
+
+def _ler_pelo_pillow(caminho):
+    from PIL import Image
+
+    limite = Image.MAX_IMAGE_PIXELS
+    Image.MAX_IMAGE_PIXELS = None  # o MDS de poucos hectares já passa do limite do Pillow; o arquivo é do próprio pipeline
+    try:
+        with Image.open(caminho) as im:
+            return np.array(im)
+    finally:
+        Image.MAX_IMAGE_PIXELS = limite
 
 
 def reamostrar_media(z, geo, passo_m):

@@ -3,10 +3,11 @@
 Funções finas, sem lógica de negócio, para poder simular nos testes (``FakeMetashape``) e para o
 ``--dry-run`` do executor de etapas. A lógica das etapas fica em ``stages/``.
 
-ASSINATURAS A CONFIRMAR NA VERSÃO 2.3 (Metashape Professional 2.3.x) — tarefa T1.3
------------------------------------------------------------------------------------
-Escritas a partir da referência da API 2.x e do script validado em reference/limpeza_curvas_metashape.py
-(que ainda não rodou dentro do Metashape). Nenhuma delas foi executada num Metashape real:
+ASSINATURAS DA VERSÃO 2.3 (Metashape Professional 2.3.x) — tarefa T1.3
+-----------------------------------------------------------------------
+Em 30/11/2026 as 11 etapas rodaram num Metashape 2.3.2 (Windows) com um voo sintético de 28 fotos, cobrindo os itens
+1–13 e a segunda forma do item 15; no mesmo dia rodaram também com as 102 fotos do piloto UFRR. Continuam sem execução
+real: o item 14 e o estado de avaliação do item 2 (ver docs/PENDENCIAS.md).
 
  1. Metashape.Document().open(path) / .save(path) / .chunk / .addChunk() / .path
  2. Metashape.license / Metashape.app.activated   (estado da licença e dias de avaliação)
@@ -28,8 +29,8 @@ Escritas a partir da referência da API 2.x e do script validado em reference/li
 13. chunk.raster_transform (formula, palette, calibrateRange) para o VARI = (B2 - B1) / (B2 + B1 - B3)
 14. chunk.importShapes(path=, replace=)
 15. Executar o módulo de etapa: pelo módulo Python do Metashape num processo separado E por
-    `metashape.exe -r run_stage.py --job job.json -platform offscreen` (validar as duas formas)
-16. Instalação de scipy e scikit-image no Python do Metashape.
+    `metashape.exe -r run_stage.py --job job.json` (no Windows sem `-platform offscreen`, que não existe lá)
+16. numpy, scipy, scikit-image etc.: vêm do ambiente do agente por TERRACO_SITE_PACKAGES (mesma versão de Python).
 """
 from __future__ import annotations
 
@@ -139,10 +140,11 @@ class MetashapeAPI(ABC):
 # ==========================================================================================
 _PRECISAO_DOWNSCALE = {"altissima": 0, "alta": 1, "media": 2, "baixa": 4, "baixissima": 8}  # A CONFIRMAR 2.3 (item 5)
 _QUALIDADE_DOWNSCALE = {"ultra": 1, "alta": 2, "media": 4, "baixa": 8}  # A CONFIRMAR 2.3 (item 7)
+VARI_RAMP = [(140, 81, 10), (216, 179, 101), (245, 240, 220), (145, 207, 96), (26, 152, 80)]  # tokens.json: vari_ramp
 
 
 class RealMetashape(MetashapeAPI):
-    """Implementação sobre o módulo ``Metashape``. NUNCA foi executada: ver a lista no topo (T1.3)."""
+    """Implementação sobre o módulo ``Metashape``. O que já foi executado está na lista no topo (T1.3)."""
 
     def __init__(self) -> None:
         try:
@@ -161,8 +163,9 @@ class RealMetashape(MetashapeAPI):
             raise MetashapeError("O projeto não tem chunk. Rode a etapa de alinhamento primeiro.")
         return chunk
 
-    def _cb(self, progress: Progress):
-        return lambda p: progress(float(p), "")
+    def _cb(self, progress: Progress, lo: float = 0.0, hi: float = 100.0):
+        """Cada chamada do Metashape conta de 0 a 100; ``lo``–``hi`` é a parte da barra que cabe a ela."""
+        return lambda p: progress(lo + (hi - lo) * float(p) / 100.0, "")
 
     def version(self) -> str:
         return str(self.M.app.version)
@@ -216,12 +219,12 @@ class RealMetashape(MetashapeAPI):
         kw: dict[str, Any] = dict(
             downscale=_PRECISAO_DOWNSCALE[precisao], generic_preselection=bool(preselecao_generica),
             reference_preselection=bool(preselecao_referencia), keypoint_limit=pontos_chave, tiepoint_limit=pontos_ligacao,
-            progress=self._cb(progress),
+            progress=self._cb(progress, 0, 60),
         )
         if preselecao_referencia == "origem":  # preseleção por posição das câmeras (origem = fonte)
             kw["reference_preselection_mode"] = M.ReferencePreselectionSource  # A CONFIRMAR 2.3 (item 5)
         chunk.matchPhotos(**kw)
-        chunk.alignCameras(progress=self._cb(progress))
+        chunk.alignCameras(progress=self._cb(progress, 60, 100))
         total = len(chunk.cameras)
         aligned = sum(1 for c in chunk.cameras if c.transform is not None)
         return {"aligned": aligned, "total": total}
@@ -236,13 +239,15 @@ class RealMetashape(MetashapeAPI):
     def build_point_cloud(self, *, qualidade, filtragem, calcular_confianca, progress=_noop):
         chunk, M = self.chunk, self.M
         filtros = {"sem": M.NoFiltering, "leve": M.MildFiltering, "moderada": M.ModerateFiltering, "agressiva": M.AggressiveFiltering}
-        chunk.buildDepthMaps(downscale=_QUALIDADE_DOWNSCALE[qualidade], filter_mode=filtros[filtragem], progress=self._cb(progress))  # item 7
-        chunk.buildPointCloud(point_confidence=bool(calcular_confianca), progress=self._cb(progress))  # item 8
+        chunk.buildDepthMaps(downscale=_QUALIDADE_DOWNSCALE[qualidade], filter_mode=filtros[filtragem], progress=self._cb(progress, 0, 60))  # item 7
+        chunk.buildPointCloud(point_confidence=bool(calcular_confianca), progress=self._cb(progress, 60, 100))  # item 8
         return {"points": int(chunk.point_cloud.point_count)}
 
     def classify_ground(self, *, max_angle_graus, max_distance_m, max_slope_graus, cell_size_m, progress=_noop):
-        # A CONFIRMAR 2.3 (item 9): o script de referência usa só max_angle, max_distance e cell_size.
-        self.chunk.point_cloud.classifyGroundPoints(max_angle=max_angle_graus, max_distance=max_distance_m, cell_size=cell_size_m)
+        self.chunk.point_cloud.classifyGroundPoints(
+            max_angle=max_angle_graus, max_distance=max_distance_m, max_terrain_slope=max_slope_graus, cell_size=cell_size_m,
+            progress=self._cb(progress),
+        )
 
     def build_dem(self, *, classes, interpolacao, resolucao_m, progress=_noop):
         M, chunk = self.M, self.chunk
@@ -252,18 +257,31 @@ class RealMetashape(MetashapeAPI):
             kw["classes"] = [M.PointClass.Ground if c == "ground" else c for c in classes]
         if resolucao_m != "auto":
             kw["resolution"] = float(resolucao_m)
-        chunk.buildDem(**kw)  # A CONFIRMAR 2.3 (item 10)
-        return int(getattr(chunk.elevation, "key", 0))  # A CONFIRMAR 2.3: de onde sai a chave do MDE ativo
+        before = {e.key for e in chunk.elevations}
+        chunk.buildDem(**kw)  # cria um MDE novo, sem substituir o anterior (replace_asset=False)
+        new = [e for e in chunk.elevations if e.key not in before]
+        if not new:
+            raise MetashapeError("O Metashape não criou o modelo de elevação.")
+        chunk.elevation = new[-1]
+        return int(new[-1].key)
 
     def build_orthomosaic(self, *, surface_key, modo, refinar_costura, preencher_buracos, pixel_m, progress=_noop):
         M, chunk = self.M, self.chunk
         kw: dict[str, Any] = dict(
             surface_data=M.ElevationData, blending_mode=M.MosaicBlending if modo == "mosaico" else M.AverageBlending,
-            fill_holes=bool(preencher_buracos), refine_seams=bool(refinar_costura), progress=self._cb(progress),
+            fill_holes=bool(preencher_buracos), refine_seamlines=bool(refinar_costura), progress=self._cb(progress),
         )
         if pixel_m != "auto":
             kw["resolution"] = float(pixel_m)
-        chunk.buildOrthomosaic(**kw)  # A CONFIRMAR 2.3 (item 11)
+        if surface_key is not None:
+            chunk.elevation = self._elevation(surface_key)  # o ortomosaico usa o MDE ativo
+        chunk.buildOrthomosaic(**kw)
+
+    def _elevation(self, key: int):
+        for e in self.chunk.elevations:
+            if e.key == key:
+                return e
+        raise MetashapeError(f"MDE {key} não existe neste projeto.")
 
     def export_raster(self, path, *, source, key=None, resolution_m=None, compressao="LZW", tiled=True, overviews=True, alfa=True, nodata=None, progress=_noop):
         M, chunk = self.M, self.chunk
@@ -278,20 +296,57 @@ class RealMetashape(MetashapeAPI):
             kw["nodata_value"] = nodata
         if resolution_m:
             kw["resolution"] = float(resolution_m)
-        chunk.exportRaster(**kw)  # A CONFIRMAR 2.3 (item 12; escolher o MDE por `key`)
+        if source == "dem" and key is not None:
+            kw["asset"] = self._elevation(key).key  # sem isto sairia o MDE ativo (o MDS, depois da etapa dsm)
+        chunk.exportRaster(**kw)
 
     def export_vegetation_index(self, path_color, path_values, *, formula, faixa, progress=_noop):
-        chunk = self.chunk
-        rt = chunk.raster_transform  # A CONFIRMAR 2.3 (item 13)
-        rt.formula = [formula.replace(" ", "")]
-        rt.min_value, rt.max_value = faixa  # paleta -0,2 a 0,2 em 5 passos (tokens vari_ramp) fica no painel/relatório
+        M, chunk = self.M, self.chunk
+        rt = chunk.raster_transform
+        lo, hi = float(faixa[0]), float(faixa[1])
+        rt.formula = [formula.replace(" ", "")]  # lista: uma string seria lida letra por letra
+        rt.range = (lo, hi)
+        # As chaves da paleta são a posição dentro da faixa (0 a 1), não o valor do índice.
+        rt.palette = {i / (len(VARI_RAMP) - 1): color for i, color in enumerate(VARI_RAMP)}
         rt.enabled = True
-        self.export_raster(Path(path_color), source="orthomosaic")
-        rt.enabled = False
-        self.export_raster(Path(path_values), source="orthomosaic")
+        try:
+            exports = ((path_color, M.RasterTransformPalette, 0, 50), (path_values, M.RasterTransformValue, 50, 100))
+            for path, mode, a, b in exports:
+                chunk.exportRaster(path=str(path), source_data=M.OrthomosaicData, raster_transform=mode, progress=self._cb(progress, a, b))
+        finally:
+            rt.enabled = False
 
     def export_preview(self, path, max_side_px=2048):
-        raise MetashapeError("Prévia: a confirmar na T1.3 (exportar o ortomosaico reduzido e converter com Pillow).")
+        from PIL import Image
+
+        M, chunk = self.M, self.chunk
+        ortho = chunk.orthomosaic
+        if ortho is None:
+            raise MetashapeError("Não há ortomosaico para gerar a prévia.")
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.stem + "_tmp.png")
+        world = tmp.with_suffix(".pgw")  # georreferência exata do PNG: tamanho do pixel e centro do 1º pixel
+        side = max(ortho.right - ortho.left, ortho.top - ortho.bottom)
+        resolution = max(side / max_side_px, ortho.resolution)
+        chunk.exportRaster(path=str(tmp), source_data=M.OrthomosaicData, resolution=resolution, save_alpha=True, save_world=True)
+        try:
+            Image.MAX_IMAGE_PIXELS = None  # arquivo nosso; o arredondamento pode passar um pouco do lado pedido
+            with Image.open(tmp) as im:
+                im.thumbnail((max_side_px, max_side_px))
+                im.save(path, "WEBP", quality=70)
+            with Image.open(tmp) as full:
+                w, h = full.size
+            a, d, b, e, c, f = (float(v) for v in world.read_text().split())
+        finally:
+            for extra in (tmp, world, tmp.with_suffix(".prj")):
+                extra.unlink(missing_ok=True)
+        wgs84 = M.CoordinateSystem("EPSG::4326")
+        corners = []
+        for col, row in ((-0.5, -0.5), (w - 0.5, -0.5), (w - 0.5, h - 0.5), (-0.5, h - 0.5)):
+            p = M.CoordinateSystem.transform(M.Vector([a * col + b * row + c, d * col + e * row + f, 0.0]), ortho.crs, wgs84)
+            corners.append((float(p.x), float(p.y)))
+        return corners
 
     def import_shapes(self, path):
         self.chunk.importShapes(path=str(path), replace=False)  # A CONFIRMAR 2.3 (item 14)
@@ -496,7 +551,7 @@ class FakeMetashape(MetashapeAPI):
         vals = faixa[0] + (faixa[1] - faixa[0]) * (0.5 + 0.5 * np.sin(xx / 17.0) * np.cos(yy / 23.0))
         write_geotiff(path_values, vals, x0=e - extent / 2, y0=n + extent / 2, px=px)
         step = np.clip(((vals - faixa[0]) / (faixa[1] - faixa[0]) * 5).astype(int), 0, 4)
-        ramp = np.array([(140, 81, 10), (216, 179, 101), (245, 240, 220), (145, 207, 96), (26, 152, 80)], dtype=np.uint8)  # vari_ramp
+        ramp = np.array(VARI_RAMP, dtype=np.uint8)
         write_rgb_geotiff(path_color, ramp[step], e - extent / 2, n + extent / 2, px)
         self._ticks(progress, "Índice de vegetação", 2)
 

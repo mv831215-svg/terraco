@@ -76,6 +76,8 @@ class AgentService:
         info = self.metashape_info()
         machine = sysinfo.machine_info(machine_name or self.config.machine_name, info.version, __version__)
         data = self.client.pair(code, machine)
+        if self.config.machine_id and self.config.machine_id != data["machine_id"]:
+            self.store.drop_pending()
         self.config.agent_token = data["agent_token"]
         self.config.machine_id = data["machine_id"]
         self.config.machine_name = machine["name"]
@@ -105,6 +107,12 @@ class AgentService:
             "current_job_id": self._current, "free_disk_gb": sysinfo.free_disk_gb(self.work_dir),
         })
         self._last_heartbeat = time.monotonic()
+        if isinstance(data, dict) and data.get("pending_jobs") == 0:
+            # Projeto cancelado ou arquivado no painel: não continuar pedindo as fotos dele.
+            for row in self.store.jobs("queued"):
+                if not self._local_path(row["payload"]):
+                    self.store.drop_job(row["job_id"])
+                    log.info("O painel não tem mais a etapa de “%s”; retirada da fila", row["payload"].get("project_name"))
         return data
 
     def fetch_job(self) -> dict | None:
@@ -256,7 +264,8 @@ class AgentService:
             self.link.flush()
             if now - self._last_heartbeat >= self.config.heartbeat_s or self._last_heartbeat == 0:
                 self.heartbeat()
-            if self.store.next_queued() is None and (force_poll or now - self._last_poll >= self.config.poll_s or self._last_poll == 0):
+            # Um projeto esperando fotos não pode impedir a busca dos outros.
+            if self._next_runnable() is None and (force_poll or now - self._last_poll >= self.config.poll_s or self._last_poll == 0):
                 self.fetch_job()
         except PanelAuthError:
             log.error("O painel recusou o token da máquina. Pareie de novo.")

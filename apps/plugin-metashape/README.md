@@ -1,4 +1,4 @@
-# Plugin do Agisoft (menu "Terraço") — T1.6, ainda não feito
+# Plugin do Agisoft (menu "Aeromi") — T1.6, ainda não feito
 
 Falta transformar `reference/limpeza_curvas_metashape.py` num plugin sobre `terraco_pipeline`, com os itens
 da especificação ("Plugin do Agisoft"): Aplicar perfil · Rodar pipeline a partir daqui · Limpar curvas de nível

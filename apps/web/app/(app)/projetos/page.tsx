@@ -16,7 +16,7 @@ import { ago, ha } from "@/lib/format";
 import { PROJECT_STATUS, STAGE_LABEL } from "@/lib/stages";
 import type { ProjectStatus } from "@/lib/types";
 
-export const metadata = { title: "Projetos · Terraço" };
+export const metadata = { title: "Projetos · Aeromi" };
 type SP = Promise<{ estado?: string; cliente?: string; maquina?: string; periodo?: string; q?: string }>;
 
 export default async function ProjectsPage({ searchParams }: { searchParams: SP }) {

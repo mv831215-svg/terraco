@@ -1,3 +1,3 @@
-"""Agente local do Terraço."""
+"""Agente local do Aeromi."""
 
 __version__ = "0.1.0"

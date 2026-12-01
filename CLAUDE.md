@@ -1,4 +1,4 @@
-# CLAUDE.md — Terraço (nome provisório)
+# CLAUDE.md — Aeromi (nome provisório)
 
 Sistema que trabalha junto com o Agisoft Metashape Professional para transformar fotos de drone em mapas prontos (ortomosaico, MDT, curvas de nível limpas, índice de vegetação), com painel web para gestão e revenda. Não substitui nem distribui o Agisoft.
 
@@ -17,7 +17,7 @@ Tudo está em docs/especificacao.md. Leia a seção indicada antes de cada taref
 
 - apps/web — painel web e portal do cliente: Next.js 15 (App Router), TypeScript, Tailwind com design/tailwind.preset.js, shadcn/ui, MapLibre GL, Supabase.
 - apps/agent — agente local Windows: Python 3.11, PySide6, httpx, pydantic, SQLite; empacotado com PyInstaller.
-- apps/plugin-metashape — menu "Terraço" dentro do Metashape.
+- apps/plugin-metashape — menu "Aeromi" dentro do Metashape.
 - packages/pipeline — terraco_pipeline, usado pelo agente e pelo plugin.
 - supabase/ — migrações SQL, RLS e seed.
 - reference/ — scripts validados no piloto UFRR. Não alterar o algoritmo de curvas_limpas.py sem teste comparativo.
@@ -61,10 +61,18 @@ Tudo está em docs/especificacao.md. Leia a seção indicada antes de cada taref
 
 ## Convenções adicionadas (primeira sessão de construção)
 
+- Nome do produto: **Aeromi** (desde 30/11/2026; antes "Terraço"). Os identificadores internos continuam `terraco`
+  (pacotes, variáveis TERRACO_*, pastas, repositório, endereço no Render) até haver decisão de renomeá-los.
 - Estado real do projeto e decisões a confirmar: docs/PENDENCIAS.md. Leia antes de começar uma tarefa nova.
 - Nada do Metashape roda sem passar por `metashape_api.py`; os testes e o `--dry-run` usam `FakeMetashape`
-  (rasters sintéticos reais). As assinaturas da API 2.3 ainda não foram validadas (T1.3).
+  (rasters sintéticos reais). API 2.3.2 exercitada com voo sintético e com o UFRR sem o painel (30/11/2026); falta o
+  teste pelo painel e aprovar a comparação das curvas (T1.3).
+- No Windows o Metashape roda como `metashape.exe -r <script>` (sem `-platform offscreen`).
+- Agente no dia a dia: `pythonw -m terraco_agent app` (sem terminal; log em `%APPDATA%\Terraco\agent.log`). Não rodar
+  `run` junto: as duas formas usam a mesma fila.
 - Textos de alerta: só `terraco_pipeline/alerts.py` (tabela fixa). Números em pt-BR (vírgula decimal).
+- Visual aprovado em 30/11/2026: escuro por padrão, menu no topo, destaque na visão geral (`components/hero.tsx`). Um
+  trecho com `data-theme="dark"` fica escuro mesmo no tema claro; a marca própria entra por `brandCss` em `.brand-scope`.
 - Design: `pnpm lint` roda `scripts/check-design.mjs` (falha com cor escrita à mão ou classe de cor padrão do Tailwind).
   O Tailwind do painel não tem paleta padrão: só os tokens.
 - Painel em modo demonstração guarda as mesmas tabelas num JSON (`TERRACO_DATA_DIR`); trocar por Supabase = reescrever

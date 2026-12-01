@@ -7,7 +7,7 @@ import { Pill } from "@/components/ui/pill";
 import { requireSession } from "@/lib/server/auth";
 import { visibleProfiles } from "@/lib/server/store";
 
-export const metadata = { title: "Perfis · Terraço" };
+export const metadata = { title: "Perfis · Aeromi" };
 
 export default async function ProfilesPage() {
   const s = await requireSession();

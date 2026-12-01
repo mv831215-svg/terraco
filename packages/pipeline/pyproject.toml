@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "terraco-pipeline"
 version = "0.1.0"
-description = "Pipeline do Terraço: checagem de fotos, etapas do Agisoft Metashape e limpeza de curvas de nível."
+description = "Pipeline do Aeromi: checagem de fotos, etapas do Agisoft Metashape e limpeza de curvas de nível."
 requires-python = ">=3.11"
 dependencies = [
   "numpy",

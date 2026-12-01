@@ -16,7 +16,7 @@ import { machineStatus } from "@/lib/server/store";
 import { ago, gb, num } from "@/lib/format";
 import { LICENSE, MACHINE_STATUS } from "@/lib/stages";
 
-export const metadata = { title: "Máquinas · Terraço" };
+export const metadata = { title: "Máquinas · Aeromi" };
 const LATEST_AGENT = "0.1.0";
 
 export default async function MachinesPage() {
@@ -35,7 +35,7 @@ export default async function MachinesPage() {
             const st = MACHINE_STATUS[machineStatus(m)];
             const lic = LICENSE[m.license_status];
             const alerts: { sev: "warning" | "danger"; title: string; text: string }[] = [];
-            if (m.license_status === "trial") alerts.push({ sev: "warning", title: "Licença de avaliação", text: "Confira os dias restantes: com menos de 7 dias o Terraço avisa em cada projeto." });
+            if (m.license_status === "trial") alerts.push({ sev: "warning", title: "Licença de avaliação", text: "Confira os dias restantes: com menos de 7 dias o Aeromi avisa em cada projeto." });
             if (m.free_disk_gb != null && m.free_disk_gb < 50) alerts.push({ sev: "warning", title: "Pouco espaço em disco", text: `Pouco espaço em disco: ${num(m.free_disk_gb)} GB livres.` });
             if (m.agent_version && m.agent_version !== LATEST_AGENT) alerts.push({ sev: "warning", title: "Agente desatualizado", text: `Versão ${m.agent_version}; a atual é ${LATEST_AGENT}.` });
             return (

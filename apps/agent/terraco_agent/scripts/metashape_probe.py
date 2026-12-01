@@ -1,4 +1,4 @@
-"""Roda DENTRO do Metashape (metashape.exe -r metashape_probe.py -platform offscreen) e imprime versão e licença."""
+"""Roda DENTRO do Metashape (metashape.exe -r metashape_probe.py) e imprime versão e licença."""
 import json
 
 import Metashape

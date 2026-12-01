@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 // Um botão principal (bg-brand) por tela. O resto é secundário ou fantasma.
 export const buttonStyles = cva(
-  "inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 min-w-9",
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 min-w-9",
   {
     variants: {
       variant: {

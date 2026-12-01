@@ -13,7 +13,7 @@ import { read } from "@/lib/server/db";
 import { dateOnly } from "@/lib/format";
 import { PROJECT_STATUS } from "@/lib/stages";
 
-export const metadata = { title: "Clientes · Terraço" };
+export const metadata = { title: "Clientes · Aeromi" };
 
 export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const s = await requireSession();

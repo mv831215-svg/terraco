@@ -3,7 +3,7 @@ import { StateIcon } from "./icons";
 import type { IconName, PillTone } from "@/lib/stages";
 
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-md border border-border bg-surface p-5", className)} {...p} />;
+  return <div className={cn("rounded-lg border border-border bg-surface p-5", className)} {...p} />;
 }
 export function CardTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (

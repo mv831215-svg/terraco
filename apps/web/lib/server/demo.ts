@@ -8,7 +8,7 @@ import { putFile } from "./storage";
 import { STAGE_ORDER } from "../stages";
 import type { DB, Job, Org, Project, Stage, User } from "../types";
 
-export const DEMO_EMAIL = "demo@terraco.test";
+export const DEMO_EMAIL = "demo@aeromi.test";
 export const DEMO_PASSWORD = "demo1234";
 const assets = () => path.join(process.cwd(), "demo-assets");
 

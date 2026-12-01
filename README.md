@@ -1,4 +1,4 @@
-# Terraço (nome provisório)
+# Aeromi (nome provisório)
 
 Trabalha junto com o Agisoft Metashape Professional para transformar fotos de drone em mapas prontos (ortomosaico, MDT,
 curvas de nível limpas, índice de vegetação), com painel web para gestão e revenda. Não substitui nem distribui o Agisoft.
@@ -56,7 +56,7 @@ design/                         tokens.css, tokens.json, tailwind.preset.js (ún
 packages/pipeline/              terraco_pipeline: crs, perfis, alertas, limpeza de curvas, checagem de fotos, etapas
 apps/agent/                     agente local (fila SQLite, subprocesso por etapa, outbox sem internet, cliente HTTP)
 apps/web/                       painel + portal do cliente (Next.js 15, Tailwind pelos tokens, MapLibre)
-apps/plugin-metashape/          menu "Terraço" dentro do Metashape (T1.6, pendente)
+apps/plugin-metashape/          menu "Aeromi" dentro do Metashape (T1.6, pendente)
 supabase/                       migrações SQL, RLS, semente dos perfis e testes de isolamento
 reference/                      scripts validados no piloto UFRR (o algoritmo de curvas não muda sem teste comparativo)
 ```

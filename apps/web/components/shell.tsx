@@ -29,19 +29,40 @@ function NavList({ items, compact, onNavigate }: { items: NavItem[]; compact?: b
   );
 }
 
-/** Menu lateral de 232 px; até 1024 px vira só ícones; abaixo de 768 px vira gaveta. */
-export function Sidebar({ items, brandName, logoUrl }: { items: NavItem[]; brandName: string; logoUrl: string | null }) {
+/** Menu no topo, em pílulas. Abaixo de 768 px vira gaveta. */
+export function TopNav({ items }: { items: NavItem[] }) {
+  const path = usePathname();
   return (
-    <aside className="hidden shrink-0 border-r border-border bg-surface-muted md:block md:w-16 lg:w-sidebar">
-      <Brand brandName={brandName} logoUrl={logoUrl} compact />
-      <NavList items={items} compact />
-    </aside>
+    <nav aria-label="Principal" className="order-last hidden w-full flex-wrap justify-center gap-1 md:flex xl:order-none xl:w-auto xl:flex-1">
+      {items.map((it) => {
+        const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
+        return (
+          <Link
+            key={it.href} href={it.href} aria-current={active ? "page" : undefined}
+            className={cn("flex h-control items-center gap-2 rounded-full px-3 text-sm font-medium no-underline", active ? "bg-brand-subtle text-brand-subtle-fg" : "text-text-secondary hover:bg-surface-sunken")}
+          >
+            {it.label}
+            {it.badge ? <span className="num rounded-full bg-surface-sunken px-1.5 text-xs text-text-secondary">{it.badge}</span> : null}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
-function Brand({ brandName, logoUrl, compact }: { brandName: string; logoUrl: string | null; compact?: boolean }) {
+/** "Configurações": pílula clara no canto, como no desenho aprovado. */
+export function SettingsLink({ href, label }: { href: string; label: string }) {
+  const active = usePathname().startsWith(href);
   return (
-    <div className="flex h-topbar items-center gap-3 border-b border-border px-4">
+    <Link href={href} aria-current={active ? "page" : undefined} className={cn("hidden h-control items-center rounded-full border-2 bg-text px-4 text-sm font-semibold text-bg no-underline md:flex", active ? "border-brand" : "border-transparent")}>
+      {label}
+    </Link>
+  );
+}
+
+export function Brand({ brandName, logoUrl, compact }: { brandName: string; logoUrl: string | null; compact?: boolean }) {
+  return (
+    <div className="flex h-topbar min-w-0 items-center gap-3 px-2">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt="" className="h-7 w-7 rounded-sm object-contain" />

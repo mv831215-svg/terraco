@@ -15,7 +15,7 @@ import { demoEnabled } from "@/lib/server/demo";
 import { dateOnly } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export const metadata = { title: "Configurações · Terraço" };
+export const metadata = { title: "Configurações · Aeromi" };
 const TABS = [["empresa", "Empresa"], ["marca", "Marca"], ["equipe", "Equipe"], ["entrega", "Padrão de entrega"], ["plano", "Plano e cobrança"]] as const;
 const ROLE = { owner: "Dono", admin: "Administrador", operator: "Operador", viewer: "Leitor" } as const;
 const PLAN = { basico: "Básico", profissional: "Profissional", empresa: "Empresa", revenda: "Revenda" } as const;

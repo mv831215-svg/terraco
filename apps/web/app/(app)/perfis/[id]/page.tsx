@@ -12,7 +12,7 @@ import { requireSession } from "@/lib/server/auth";
 import { read } from "@/lib/server/db";
 import { num } from "@/lib/format";
 
-export const metadata = { title: "Perfil · Terraço" };
+export const metadata = { title: "Perfil · Aeromi" };
 
 const show = (v: unknown) => (Array.isArray(v) ? v.join(", ") : typeof v === "number" ? num(v, Number.isInteger(v) ? 0 : 3).replace(/,?0+$/, "") : String(v));
 

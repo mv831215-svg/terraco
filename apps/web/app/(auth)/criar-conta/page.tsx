@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { getSession } from "@/lib/server/auth";
 
-export const metadata = { title: "Criar conta · Terraço" };
+export const metadata = { title: "Criar conta · Aeromi" };
 
 export default async function SignUpPage() {
   if (await getSession()) redirect("/");

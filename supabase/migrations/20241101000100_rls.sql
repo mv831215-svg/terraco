@@ -1,4 +1,4 @@
--- Terraço — segurança por organização (RLS). Regras:
+-- Aeromi — segurança por organização (RLS). Regras:
 --  * membro vê só a própria organização; o revendedor (organização-mãe) vê também as filhas (somente leitura);
 --  * escrita exige papel na PRÓPRIA organização (viewer não escreve; operator opera; owner/admin administram);
 --  * a chave de serviço só existe no servidor (rotas /api/agent e portal): nunca no navegador.

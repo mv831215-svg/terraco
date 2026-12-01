@@ -12,7 +12,7 @@ import { read } from "@/lib/server/db";
 import { machineStatus } from "@/lib/server/store";
 import { JOB_STATUS, MACHINE_STATUS, STAGE_LABEL } from "@/lib/stages";
 
-export const metadata = { title: "Fila · Terraço" };
+export const metadata = { title: "Fila · Aeromi" };
 
 export default async function QueuePage() {
   const s = await requireSession();

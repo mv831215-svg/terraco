@@ -3,7 +3,7 @@
 Uso (as três formas fazem o mesmo):
     python -m terraco_pipeline.run_stage --job job.json [--dry-run]
     python run_stage.py --job job.json                       (dentro do Python do Metashape)
-    metashape.exe -r run_stage.py --job job.json -platform offscreen
+    metashape.exe -r run_stage.py --job job.json             (no Linux, acrescentar -platform offscreen)
 
 Fluxo: lê job.json → confere licença → abre o .psx → roda a etapa com os parâmetros do perfil → salva →
 escreve progress.jsonl (pelo callback) e result.json (métricas, arquivos, alertas). Uma etapa por processo: se travar
@@ -24,6 +24,9 @@ from pathlib import Path
 
 if __package__ in (None, ""):  # rodando como script (metashape.exe -r run_stage.py): põe o pacote no caminho
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    # numpy, pydantic etc. vêm do ambiente do agente (mesma versão de Python do Metashape). Vão no fim do caminho,
+    # para os pacotes do próprio Metashape terem preferência.
+    sys.path.extend(p for p in os.environ.get("TERRACO_SITE_PACKAGES", "").split(os.pathsep) if p and p not in sys.path)
 
 from terraco_pipeline.alerts import make_alert  # noqa: E402
 from terraco_pipeline.jobspec import (  # noqa: E402
@@ -152,7 +155,7 @@ def run_stage(job: Job, api: MetashapeAPI | None = None, *, dry_run: bool = Fals
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Executa uma etapa do pipeline do Terraço")
+    ap = argparse.ArgumentParser(description="Executa uma etapa do pipeline do Aeromi")
     ap.add_argument("--job", required=True, help="caminho do job.json")
     ap.add_argument("--dry-run", action="store_true", help="usa um Metashape simulado (sem Agisoft)")
     args, _ = ap.parse_known_args(argv)  # o Metashape passa também suas próprias opções (-platform offscreen)

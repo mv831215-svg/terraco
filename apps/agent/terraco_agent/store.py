@@ -90,6 +90,15 @@ class Store:
             if job:
                 self.update_job(job_id, status="queued", pid=None, attempt=job["attempt"] + (1 if bump_attempt else 0), progress=0.0)
 
+    def drop_job(self, job_id: str) -> None:
+        with self._lock:
+            self._db.execute("DELETE FROM jobs WHERE job_id=? AND status='queued'", (job_id,))
+
+    def drop_pending(self) -> None:
+        """Pareamento novo: etapas pendentes da conta anterior não existem mais no painel."""
+        with self._lock:
+            self._db.execute("DELETE FROM jobs WHERE status IN ('queued','running')")
+
     def reorder(self, job_id: str, new_position: int) -> None:
         """Move um job dentro da fila (arrastar para reordenar, tela W6)."""
         with self._lock:

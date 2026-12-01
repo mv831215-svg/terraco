@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
+import sysconfig
 import time
 from pathlib import Path
 from typing import Callable
 
 from terraco_pipeline.jobspec import Job, StageResult, now_iso
+
+from .metashape_detect import headless_args
 
 ProgressCb = Callable[[dict], None]
 
@@ -23,7 +27,13 @@ def metashape_command(exe: str, job_json: Path) -> list[str]:
     """Modo `metashape.exe -r run_stage.py` (validar as duas formas no piloto: tarefa T1.3)."""
     import terraco_pipeline.run_stage as rs
 
-    return [exe, "-r", rs.__file__, "--job", str(job_json), "-platform", "offscreen"]
+    return [exe, "-r", rs.__file__, "--job", str(job_json), *headless_args()]
+
+
+def stage_env() -> dict[str, str]:
+    """O Python do Metashape não traz numpy, pydantic etc.: o run_stage usa os do ambiente do agente."""
+    dirs = dict.fromkeys((sysconfig.get_paths()["purelib"], sysconfig.get_paths()["platlib"]))
+    return {**os.environ, "TERRACO_SITE_PACKAGES": os.pathsep.join(dirs)}
 
 
 class StageRunner:
@@ -44,7 +54,7 @@ class StageRunner:
         t0 = time.monotonic()
         started = now_iso()
         with open(logs / f"{job.stage}-tentativa{job.attempt}.out", "ab") as out:
-            proc = subprocess.Popen(self.command_builder(job_json), stdout=out, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(self.command_builder(job_json), stdout=out, stderr=subprocess.STDOUT, env=stage_env())
             if on_start:
                 on_start(proc.pid)
             cancel_sent_at: float | None = None

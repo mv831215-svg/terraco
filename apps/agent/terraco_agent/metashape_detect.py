@@ -33,10 +33,17 @@ def find_metashape(configured: str | None = None) -> Path | None:
     return None
 
 
+def headless_args() -> list[str]:
+    """Opções para rodar um script sem janela. No Windows não há opção a passar: o Metashape só traz o plugin Qt
+    'windows' e, com ``-platform offscreen``, abre uma caixa de erro e não roda o script."""
+    return [] if sys.platform.startswith("win") else ["-platform", "offscreen"]
+
+
 def probe(exe: Path, timeout: float = 90.0) -> MetashapeInfo:
-    """Abre o Metashape sem janela e lê versão e licença (script metashape_probe.py)."""
+    """Roda o script metashape_probe.py no Metashape e lê versão e licença."""
     try:
-        r = subprocess.run([str(exe), "-r", str(PROBE_SCRIPT), "-platform", "offscreen"], capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run([str(exe), "-r", str(PROBE_SCRIPT), *headless_args()], capture_output=True, text=True,
+                           errors="replace", timeout=timeout)
     except (OSError, subprocess.SubprocessError) as e:
         return MetashapeInfo(True, str(exe), message=f"Não foi possível abrir o Metashape: {e}")
     for line in (r.stdout or "").splitlines():

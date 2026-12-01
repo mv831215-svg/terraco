@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/app-shell";
+import { Hero, ProjectShowcase } from "@/components/hero";
 import { Live } from "@/components/live";
 import { NewProjectButton } from "@/components/new-project";
 import { Card, CardTitle, MetricCard } from "@/components/ui/card";
@@ -14,8 +14,9 @@ import { machineStatus, overview } from "@/lib/server/store";
 import { ha, num, ago } from "@/lib/format";
 import { LICENSE, MACHINE_STATUS, PROJECT_STATUS, STAGE_LABEL } from "@/lib/stages";
 import { newProjectData } from "@/lib/server/view";
+import { showcase } from "@/lib/server/showcase";
 
-export const metadata = { title: "Visão geral · Terraço" };
+export const metadata = { title: "Visão geral · Aeromi" };
 
 export default async function OverviewPage() {
   const s = await requireSession();
@@ -24,13 +25,18 @@ export default async function OverviewPage() {
   const jobs = read((db) => db.jobs.filter((j) => j.org_id === s.org.id && j.status === "running"));
   const live = o.running.some((p) => p.status === "running") || o.machines.some((m) => machineStatus(m) !== "offline");
   const empty = o.running.length === 0 && o.machines.length === 0;
+  const show = showcase(s.org.id);
+  const ready = o.machines.find((m) => machineStatus(m) !== "offline");
   return (
     <>
       <Live active={live} />
-      <PageHeader title="Visão geral" subtitle="O que está acontecendo agora na sua operação." actions={<NewProjectButton {...np} />} />
+      <h1 className="sr-only">Visão geral</h1>
+      <Hero title={s.org.brand_name || "Aeromi"} show={show} machine={ready ? { name: ready.name, license: ready.license_status } : null} action={<NewProjectButton {...np} />} />
+      {show && <ProjectShowcase show={show} />}
+      <div className="mt-4" />
       {empty ? (
         <EmptyState title="Crie seu primeiro projeto" actions={<><LinkButton href="/maquinas" variant="secondary">Conectar uma máquina</LinkButton></>}>
-          Conecte o computador onde está o Agisoft Metashape e crie um projeto: o Terraço cuida do resto.
+          Conecte o computador onde está o Agisoft Metashape e crie um projeto: o Aeromi cuida do resto.
         </EmptyState>
       ) : (
         <>

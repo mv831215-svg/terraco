@@ -50,3 +50,23 @@ export function deriveBrand(hex: string | null | undefined): BrandResult {
     },
   };
 }
+
+const DARK_SURFACE: RGB = [14, 29, 19]; // --surface do tema escuro (design/tokens.css)
+const DARK_TEXT: RGB = [11, 26, 12];
+
+/** CSS da marca própria para ``.brand-scope`` nos dois temas: no escuro a cor é clareada até ter contraste. */
+export function brandCss(brand: BrandResult): string {
+  if (!brand.ok) return "";
+  const rgb = parseHex(brand.vars["--brand"])!;
+  let t = 0;
+  while (t < 1 && contrast(mix(rgb, WHITE, t), DARK_SURFACE) < MIN_CONTRAST + 2) t += 0.05;
+  const base = mix(rgb, WHITE, t);
+  const dark = {
+    "--brand": toHex(base), "--brand-hover": toHex(mix(base, WHITE, 0.3)), "--brand-fg": toHex(DARK_TEXT),
+    "--brand-subtle": toHex(mix(base, DARK_SURFACE, 0.82)), "--brand-subtle-fg": toHex(mix(base, WHITE, 0.4)),
+    "--brand-border": toHex(mix(base, DARK_SURFACE, 0.55)),
+  };
+  const rule = (vars: Record<string, string>) => Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
+  return `.brand-scope{${rule({ ...brand.vars, "--brand-fg": toHex(WHITE) })}}`
+    + `[data-theme="dark"] .brand-scope,.brand-scope [data-theme="dark"]{${rule(dark)}}`;
+}

@@ -3,7 +3,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { Pill } from "@/components/ui/pill";
-import { deriveBrand } from "@/lib/brand";
+import { brandCss, deriveBrand } from "@/lib/brand";
 import { openDelivery } from "@/lib/server/store";
 import { read } from "@/lib/server/db";
 import { signedUrl } from "@/lib/server/storage";
@@ -35,7 +35,8 @@ export default async function PortalPage({ params }: { params: Promise<{ token: 
   const c = contoursMetrics?.["contours"] as { mestras: number } | undefined;
   const files = outputs.filter((o) => o.type !== "project_psx");
   return (
-    <div className="flex min-h-screen flex-col bg-bg" style={brand.vars as React.CSSProperties}>
+    <div className="brand-scope flex min-h-screen flex-col bg-bg">
+      <style>{brandCss(brand)}</style>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 md:px-6">
         <div className="flex items-center gap-3">
           {org.brand_logo_url ? (

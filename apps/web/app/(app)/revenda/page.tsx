@@ -11,7 +11,7 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { requireSession } from "@/lib/server/auth";
 import { resellerChildren } from "@/lib/server/store";
 
-export const metadata = { title: "Revenda · Terraço" };
+export const metadata = { title: "Revenda · Aeromi" };
 
 export default async function ResellerPage() {
   const s = await requireSession();

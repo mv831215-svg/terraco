@@ -16,11 +16,61 @@ silêncio**: tudo o que fugiu do texto ou que o texto deixou aberto está aqui.
 | T2.2–T2.6 painel web | feito em **modo demonstração** | 55 testes (Vitest) + roteiro ponta a ponta no Chromium com o agente Python (`scripts/e2e.sh`) |
 | T3.1 marca própria | parcial | aba Marca, derivação de hover/subtle, contraste 4,5:1, logotipo no menu e no portal. Falta logotipo no relatório e no agente |
 
+## Metashape real (30/11/2026, Windows 11, Metashape Pro 2.3.2, RTX 4070)
+
+Corrigido e verificado rodando as 11 etapas pelo executor do agente, com um voo **sintético** de 28 fotos:
+
+- `-platform offscreen` não existe no Windows: a detecção da licença falhava ("não respondeu à verificação").
+- O Python do Metashape não traz numpy, pydantic etc.: o agente passa o ambiente dele em `TERRACO_SITE_PACKAGES`.
+- A exportação do MDT ignorava a chave e sairia o MDE ativo (o MDS), contaminando as curvas.
+- `refine_seams` → `refine_seamlines`; `max_slope_graus` do perfil passa a chegar na classificação do solo.
+- VARI: `min_value/max_value` não existem; paleta usa posições de 0 a 1; saídas em cores e em valores separadas.
+- Prévia WebP implementada (com os cantos em lon/lat).
+
+**Proposta de correção da especificação:** em "Pipeline" e no roteiro (T1.3), `-platform offscreen` vale só para Linux.
+
+### Piloto UFRR (102 fotos, perfil `topografia_plana`)
+
+As 11 etapas rodaram pelo executor do agente, **sem o painel**, em cerca de 21 minutos: 102/102 alinhadas, EPSG:31974,
+GSD 1,79 cm, 48,1 milhões de pontos. Na primeira passada as curvas falharam (o MDS tem 204 Mpx, acima do limite do
+Pillow); corrigido em `contours/raster_io.py` e retomado dessa etapa.
+
+| | Piloto | Aeromi |
+|---|---|---|
+| Curvas | 14 (2,85 km) | 11 (2,77 km) |
+| Curvas somando 0,128 m ao MDT e ao MDS | — | 12 (2,84 km) |
+
+O MDT saiu 0,128 m abaixo do MDT do piloto (mediana; sem pontos de controle), com forma quase igual (desvio mediano de
+0,016 m depois de tirar a diferença). Essa diferença explica o deslocamento das curvas (mediana de 2,25 m; 0,23 m com o
+ajuste). Das 14 do piloto, 5 têm menos de 100 m, nas bordas. O progresso de alinhamento, nuvem e VARI voltava para zero
+entre as chamadas do Metashape; corrigido e verificado só com um Metashape simulado.
+
+O instalador não instala o extra `plots` (matplotlib): a imagem de comparação das curvas não é gerada.
+
+### Agente sem terminal (provisório, pedido do operador em 30/11/2026)
+
+`pythonw -m terraco_agent app` (`desktop.py`, Tkinter): fica em segundo plano, inicia com o Windows (atalhos criados pelo
+instalador), pede o código de conexão e as fotos em janelas. As fotos são escolhidas como no "Add Photos" do Agisoft e
+copiadas para `~/AeromiFotos` (`photo_import.py`). Testado contra o painel falso com Metashape simulado; **ainda sem um
+projeto real**. Divergências da especificação a confirmar: Tkinter no lugar de PySide6 (sem ícone de bandeja, tema só
+claro); em W4 passo 3, propor "importar as fotos" no lugar de "escolher a pasta". O primeiro uso do instalador ainda
+exige rodar o `.ps1` (o `.exe` fica na T1.5).
+
+**Ainda por verificar:** os testes `pytest` não foram rodados nesta máquina (pytest não está instalado); a ligação
+agente ↔ painel durante um processamento real; `import_shapes`; licença de avaliação. O venv do agente precisa ser da
+mesma versão de Python do Metashape (3.12): o instalador aceita 3.11+ e deveria preferir 3.12.
+
+## Novo visual do painel (30/11/2026)
+
+Aplicado a partir da prévia aprovada pelo operador. Verificado nesta máquina com Node 22 portátil: `check-design`, `tsc`,
+55 testes (Vitest), `next build` e conferência no navegador (visão geral, projeto, projetos, modal, tema claro, celular).
+Não rodou: o roteiro `tests/e2e/flow.cjs` (precisa do Playwright). Nos cartões "Modelo do terreno" e "Vegetação" há uma
+ilustração, porque esses rasters ficam na máquina (regra 6); para mostrar imagem real, o agente teria de enviar
+miniaturas leves. As janelas do agente usam as cores do tema escuro.
+
 ## O que NÃO foi feito
 
-- **T1.3 — validação no Metashape real.** Nada aqui rodou dentro do Agisoft. `RealMetashape` está escrito, mas as
-  assinaturas da API 2.3 estão listadas como *a confirmar* no topo de `metashape_api.py`. Até a T1.3, o processamento só é
-  provado com o Metashape simulado (`FakeMetashape`, que gera rasters sintéticos reais e roda a limpeza de curvas de verdade).
+- **T1.3 — validação com o piloto.** O UFRR rodou sem o painel (ver acima); as curvas saíram 11, não 14.
 - **T1.5 — interface PySide6 do agente (A1–A5) e o `.exe` (PyInstaller).** O agente funciona por linha de comando.
 - **T1.6 — plugin do Metashape.** Só o script de referência.
 - **Painel ligado ao Supabase.** O modo demonstração usa as mesmas tabelas num arquivo JSON (`TERRACO_DATA_DIR`). Trocar por
@@ -60,8 +110,7 @@ silêncio**: tudo o que fugiu do texto ou que o texto deixou aberto está aqui.
 
 ## Próximos passos sugeridos (nesta ordem)
 
-1. **T1.3** numa máquina com Agisoft: rodar `scripts` de diagnóstico, confirmar as 16 assinaturas, rodar as 11 etapas no UFRR
-   (102/102 fotos, ~48 milhões de pontos, 14 curvas) e decidir o ponto 1 acima.
+1. **T1.3**: repetir o UFRR pelo painel (agente ligado) e aprovar a comparação das curvas.
 2. **T1.5** interface do agente + `.exe`.
 3. Ligar o painel ao Supabase (Auth, Storage, Realtime) reaproveitando as migrações e os testes de RLS.
 4. T1.6, T3.2, T3.3.

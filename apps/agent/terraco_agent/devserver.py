@@ -225,7 +225,7 @@ def serve(panel: FakePanel, host: str = "127.0.0.1", port: int = 8787) -> Thread
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Painel falso do Terraço (só para testar o agente)")
+    ap = argparse.ArgumentParser(description="Painel falso do Aeromi (só para testar o agente)")
     ap.add_argument("--port", type=int, default=8787)
     a = ap.parse_args()
     panel = FakePanel()

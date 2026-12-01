@@ -1,6 +1,6 @@
 Para o Claude Code 
 
-# Terraço — especificação completa para o Claude Code 
+# Aeromi — especificação completa para o Claude Code 
 
 ## Como usar este documento 
 
@@ -25,7 +25,7 @@ O kit com os mesmos arquivos separados e o protótipo navegável está em Projet
 Copie o bloco abaixo inteiro para o arquivo `CLAUDE.md` na raiz do repositório. 
 
 ```
-# CLAUDE.md — Terraço (nome provisório)
+# CLAUDE.md — Aeromi (nome provisório)
 ```
 
 ```
@@ -72,7 +72,7 @@ tarefa:
 
 - `apps/agent — agente local Windows: Python 3.11, PySide6, httpx, pydantic, SQLite; empacotado com PyInstaller.` 
 
-- `apps/plugin-metashape — menu "Terraço" dentro do Metashape.` 
+- `apps/plugin-metashape — menu "Aeromi" dentro do Metashape.` 
 
 - `packages/pipeline — terraco_pipeline, usado pelo agente e pelo plugin.` 
 
@@ -141,7 +141,7 @@ fotos). Teste: UFRR → EPSG:31974.
 
 ## Visão do produto 
 
-**Terraço** (nome provisório) trabalha junto com o Agisoft Metashape Professional para transformar fotos de drone em mapas prontos, sem que o operador precise escolher parâmetros, vigiar o processamento ou limpar curvas de nível à mão. É vendido por assinatura e pode ser revendido com a marca de outra empresa. Não substitui nem distribui o Agisoft: usa a licença que o cliente já tem, na máquina dele. 
+**Aeromi** (nome provisório) trabalha junto com o Agisoft Metashape Professional para transformar fotos de drone em mapas prontos, sem que o operador precise escolher parâmetros, vigiar o processamento ou limpar curvas de nível à mão. É vendido por assinatura e pode ser revendido com a marca de outra empresa. Não substitui nem distribui o Agisoft: usa a licença que o cliente já tem, na máquina dele. 
 
 Page 3 of 42 
 
@@ -154,9 +154,9 @@ Para o Claude Code
 |Operador|Piloto ou técnico que voa e<br>processa|Apertar um botão e receber o<br>mapa certo; saber cedo se o voo<br>tem problema|
 |Dono da empresa|Gerencia operadores, máquinas<br>e clientes|Ver tudo num lugar, padronizar<br>entregas, cobrar por projeto|
 |Cliente final|Fazendeiro, construtora,<br>prefeitura|Abrir o mapa no navegador, medir<br>e baixar, sem instalar nada|
-|Revendedor|Empresa que vende o Terraço<br>com a própria marca|Criar contas de clientes, controlar<br>licenças, ganhar por máquina ativa|
+|Revendedor|Empresa que vende o Aeromi<br>com a própria marca|Criar contas de clientes, controlar<br>licenças, ganhar por máquina ativa|
 |Administrador|Nós|Gerir planos, revendedores e|
-|Terraço||suporte|
+|Aeromi||suporte|
 
 
 
@@ -194,7 +194,7 @@ Para o Claude Code
 
 1. **Agente local** (Windows, bandeja): roda o pipeline no Agisoft da máquina, mantém a fila, envia status ao painel. 
 
-2. **Plugin do Agisoft** : menu "Terraço" dentro do Metashape para quem prefere trabalhar lá. 
+2. **Plugin do Agisoft** : menu "Aeromi" dentro do Metashape para quem prefere trabalhar lá. 
 
 3. **Painel web** : projetos, máquinas, perfis, clientes, entregas, equipe, marca e cobrança. É o que torna o sistema revendável. 
 
@@ -221,7 +221,7 @@ Para o Claude Code
 
 ## Arquitetura 
 
-O processamento pesado e os arquivos grandes ficam no computador do operador. A nuvem recebe status, alertas, métricas e arquivos leves (prévias, curvas em GeoJSON, relatório); arquivos grandes só sobem quando o operador manda entregar ao cliente. `Computador do operador (Windows) Agente Terraço (bandeja) --executa--> Agisoft Metashape Pro (licença do cliente) fila de jobs, checagem de fotos,       <-- Plugin "Terraço" (menu no Agisoft) pipeline + limpeza de curvas, prévias | | HTTPS (token do agente): status, progresso, alertas, prévias v Nuvem Painel web (Next.js) <--> Supabase (Postgres, Auth, Storage, Realtime, RLS por organização) empresa, equipe, perfis, projetos, máquinas, fila, portal do cliente` 
+O processamento pesado e os arquivos grandes ficam no computador do operador. A nuvem recebe status, alertas, métricas e arquivos leves (prévias, curvas em GeoJSON, relatório); arquivos grandes só sobem quando o operador manda entregar ao cliente. `Computador do operador (Windows) Agente Aeromi (bandeja) --executa--> Agisoft Metashape Pro (licença do cliente) fila de jobs, checagem de fotos,       <-- Plugin "Aeromi" (menu no Agisoft) pipeline + limpeza de curvas, prévias | | HTTPS (token do agente): status, progresso, alertas, prévias v Nuvem Painel web (Next.js) <--> Supabase (Postgres, Auth, Storage, Realtime, RLS por organização) empresa, equipe, perfis, projetos, máquinas, fila, portal do cliente` 
 
 ### Stack 
 
@@ -365,13 +365,19 @@ RLS em todas as tabelas, com teste automático de que uma organização não lê
 
 - Token do agente revogável, um por máquina. Links do portal com token aleatório de 32 bytes, validade e opção de bloquear download. 
 
-- Nenhuma senha ou chave do Agisoft passa pelo Terraço. Storage em bucket privado com URL assinada de curta duração. 
+- Nenhuma senha ou chave do Agisoft passa pelo Aeromi. Storage em bucket privado com URL assinada de curta duração. 
 
 - `brand_color` sobrescreve `--brand` , `--brand-hover` e `--brand-subtle` (contraste 
 
 - mínimo 4,5:1 contra branco; se falhar, usa a cor padrão). Logotipo e nome no menu, portal, relatório e agente. Domínio próprio: fase 3. 
 
 ## Design system 
+
+**Atualização de 30/11/2026 (visual aprovado pelo operador; substitui o que divergir abaixo):** paleta verde-escuro com
+destaque verde-limão; tema escuro por padrão (o claro continua no botão de tema); menu no topo em pílulas, com
+Configurações destacado à direita, no lugar do menu lateral; conteúdo até 1360 px; botões e etiquetas arredondados
+(raios 10/16/22 px); a visão geral abre com um destaque grande sobre a prévia do último levantamento e quatro cartões
+de produtos. Os valores válidos de cor e raio são os de `design/tokens.css` e `design/tokens.json`.
 
 Tudo o que é visual vem dos tokens ( `design/tokens.css` na web, `design/tokens.json` no agente). Nenhum componente usa cor, tamanho de fonte ou raio escrito à mão. 
 
@@ -851,7 +857,7 @@ Para o Claude Code
 
 ### Plugin do Agisoft 
 
-- Menu Terraço: Aplicar perfil · Rodar pipeline a partir daqui · Limpar curvas de nível (M1–M9) · Checar fotos do projeto · Enviar status ao painel. 
+- Menu Aeromi: Aplicar perfil · Rodar pipeline a partir daqui · Limpar curvas de nível (M1–M9) · Checar fotos do projeto · Enviar status ao painel. 
 
 - Fase 2: painel lateral encaixável com a linha de etapas e os alertas do projeto aberto. 
 
@@ -1176,7 +1182,7 @@ Aceite: telas como o protótipo; .exe abre numa máquina limpa.
 
 #### **T1.6 Plugin do Metashape** 
 
-Transforme reference/limpeza_curvas_metashape.py em apps/plugin-metashape usando terraco_pipeline. Menu "Terraço" com os itens da seção "Plugin do Agisoft". Instruções de instalação das dependências no Python do Metashape. 
+Transforme reference/limpeza_curvas_metashape.py em apps/plugin-metashape usando terraco_pipeline. Menu "Aeromi" com os itens da seção "Plugin do Agisoft". Instruções de instalação das dependências no Python do Metashape. 
 
 Aceite: menu aparece; "Limpar curvas de nível" no UFRR gera as mesmas 14 curvas. 
 

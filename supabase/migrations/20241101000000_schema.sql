@@ -1,4 +1,4 @@
--- Terraço — modelo de dados (Postgres/Supabase). Ver docs/especificacao.md, "Modelo de dados".
+-- Aeromi — modelo de dados (Postgres/Supabase). Ver docs/especificacao.md, "Modelo de dados".
 --
 -- Ajustes em relação ao modelo da especificação (marcados com [AJUSTE] e listados em docs/PENDENCIAS.md):
 --  * jobs, alerts, outputs e deliveries ganham org_id (preenchido por gatilho a partir do projeto): a

@@ -14,7 +14,7 @@ const TONE: Record<PillTone, string> = {
 /** Estado nunca só por cor: ícone + palavra. */
 export function Pill({ tone, icon, children, className }: { tone: PillTone; icon: IconName; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex h-[22px] items-center gap-1 rounded-sm border px-2 text-xs font-medium", TONE[tone], className)}>
+    <span className={cn("inline-flex h-[22px] items-center gap-1 rounded-full border px-2 text-xs font-medium", TONE[tone], className)}>
       <StateIcon name={icon} size={14} />
       {children}
     </span>

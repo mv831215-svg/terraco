@@ -8,13 +8,13 @@ import { Field, Input } from "@/components/ui/field";
 import { getSession } from "@/lib/server/auth";
 import { demoEnabled, DEMO_EMAIL } from "@/lib/server/demo";
 
-export const metadata = { title: "Entrar · Terraço" };
+export const metadata = { title: "Entrar · Aeromi" };
 
 export default async function SignInPage() {
   if (await getSession()) redirect("/");
   return (
     <Card className="w-full max-w-[400px] p-6">
-      <h1 className="mb-1 text-2xl font-semibold">Entrar no Terraço</h1>
+      <h1 className="mb-1 text-2xl font-semibold">Entrar no Aeromi</h1>
       <p className="mb-5 text-sm text-text-secondary">Mapas prontos a partir das fotos do seu drone.</p>
       <ActionForm action={signInAction} className="flex flex-col gap-4">
         <Field label="E-mail" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required /></Field>
