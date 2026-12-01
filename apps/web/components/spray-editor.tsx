@@ -259,9 +259,9 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
   };
 
   const tool = (m: Exclude<Mode, null>, label: string, Icon: typeof PenLine) => (
-    <button type="button" onClick={() => toggle(m)} aria-pressed={mode === m} disabled={detecting !== null}
+    <button type="button" onClick={() => toggle(m)} aria-pressed={mode === m} aria-label={label} title={label} disabled={detecting !== null}
       className={cn(buttonStyles({ variant: "secondary", size: "sm" }), "justify-start", mode === m && "border-brand bg-brand-subtle text-brand-subtle-fg")}>
-      {mode === m ? <Check size={16} aria-hidden /> : <Icon size={16} aria-hidden />}{label}
+      {mode === m ? <Check size={16} aria-hidden /> : <Icon size={16} aria-hidden />}<span className="hidden sm:inline">{label}</span>
     </button>
   );
 
@@ -270,19 +270,19 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
       <div className="relative h-[max(560px,calc(100vh-270px))] overflow-hidden rounded-md border border-border bg-surface-sunken">
         <div ref={el} className="absolute inset-0" data-testid="spray-map" />
         {mapError && <div role="alert" className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-text-secondary">{mapError}</div>}
-        <div className="absolute left-3 top-3 flex w-52 flex-col gap-2 rounded-md border border-border bg-surface p-2 shadow-md">
+        <div className="absolute left-3 top-3 flex flex-row gap-2 rounded-md border border-border bg-surface p-2 shadow-md sm:w-52 sm:flex-col">
           {tool("boundary", drawing.boundary ? "Redesenhar talhão" : "Desenhar talhão", Pentagon)}
           {tool("spot", "Desenhar mancha", PenLine)}
           {tool("erase", "Apagar mancha", Eraser)}
-          <Button size="sm" variant="ghost" className="justify-start" onClick={undo} disabled={!history.length || detecting !== null}><Undo2 size={16} aria-hidden />Desfazer</Button>
-          {drawing.boundary && <Button size="sm" variant="ghost" className="justify-start" onClick={() => change((d) => ({ ...d, boundary: null }))}><X size={16} aria-hidden />Tirar o talhão</Button>}
-          <p className="px-1 text-xs text-text-muted">
+          <Button size="sm" variant="ghost" className="justify-start" aria-label="Desfazer" title="Desfazer" onClick={undo} disabled={!history.length || detecting !== null}><Undo2 size={16} aria-hidden /><span className="hidden sm:inline">Desfazer</span></Button>
+          {drawing.boundary && <Button size="sm" variant="ghost" className="justify-start" aria-label="Tirar o talhão" title="Tirar o talhão" onClick={() => change((d) => ({ ...d, boundary: null }))}><X size={16} aria-hidden /><span className="hidden sm:inline">Tirar o talhão</span></Button>}
+          <p className="hidden px-1 text-xs text-text-muted sm:block">
             <span className="block">- - - limite do talhão</span>
             <span className="flex items-center gap-1"><span aria-hidden className="inline-block h-3 w-3 border-2 border-map-spray bg-map-spray-fill" />área a pulverizar</span>
           </p>
         </div>
         {message && ( // sobre o mapa: aparece mesmo com a coluna rolada
-          <div className="absolute left-60 right-14 top-3 rounded-sm bg-surface shadow-md">
+          <div className="absolute left-3 right-14 top-16 rounded-sm bg-surface shadow-md sm:left-60 sm:top-3">
             <Notice severity={message.severity} title={message.title}
               actions={<Button size="sm" variant="ghost" onClick={() => setMessage(null)}>Fechar aviso</Button>}>{message.text}</Notice>
           </div>

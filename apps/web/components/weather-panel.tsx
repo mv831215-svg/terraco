@@ -85,7 +85,7 @@ export function WeatherPanel() {
                     <span className="font-semibold">{f.window ? `${f.window.day}, das ${f.window.start} às ${f.window.end}` : "nenhuma nas próximas 48 horas"}</span>
                   </p>
                 </div>
-                <dl className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <dl className="grid grid-cols-2 content-start gap-2 sm:gap-3 lg:grid-cols-4">
                   <Metric tone="blue" icon={<Droplet size={19} />} label="Umidade do ar" value={`${num(f.now.humidity)}%`} />
                   <Metric tone="green" icon={<Wind size={19} />} label="Vento" value={`${num(f.now.wind_kmh)} km/h`} note={f.now.wind_from ? `vindo do ${f.now.wind_from}` : undefined} />
                   <Metric tone="blue" icon={<CloudRain size={19} />} label="Chuva na próxima hora" value={`${n1(f.now.rain_mm)} mm`} />
