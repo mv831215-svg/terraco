@@ -1,6 +1,7 @@
 import {
   CircleCheck, CircleX, Clock, FileText, FolderOpen, Info, ListOrdered, LoaderCircle, MonitorSmartphone, Send, Settings,
   SlidersHorizontal, TriangleAlert, Users, LayoutDashboard, Building2, Moon, Sun, Menu, X, Plus, ChevronRight, Download, Copy, Ruler, Layers, Pentagon, PenLine, Eraser, Search, Undo2, Check,
+  Leaf, Bell, User, SprayCan, Camera, Scan, Mountain, Cpu, HardDrive, Box, ArrowRight, Minus, Map as MapIcon, MapPin, Wind, Droplet, Gauge, Thermometer, Waves, Sun as SunIcon, CloudSun, Cloud, CloudRain, CloudDrizzle, CloudLightning, CloudFog,
 } from "lucide-react";
 import type { IconName } from "@/lib/stages";
 
@@ -14,6 +15,7 @@ export function StateIcon({ name, size = 14, className }: { name: IconName; size
 
 export const NavIcons = {
   overview: LayoutDashboard, projects: FolderOpen, queue: ListOrdered, machines: MonitorSmartphone, profiles: SlidersHorizontal,
-  clients: Users, deliveries: Send, settings: Settings, reseller: Building2,
+  clients: Users, deliveries: Send, settings: Settings, reseller: Building2, spray: SprayCan,
 };
 export { Moon, Sun, Menu, X, Plus, ChevronRight, Download, Copy, Ruler, Layers, TriangleAlert, CircleCheck, CircleX, FolderOpen, Pentagon, PenLine, Eraser, Search, Undo2, Check };
+export { Leaf, Bell, User, SprayCan, Camera, Scan, Mountain, Cpu, HardDrive, Box, ArrowRight, Minus, MapIcon, MapPin, Wind, Droplet, Gauge, Thermometer, Waves, SunIcon, CloudSun, Cloud, CloudRain, CloudDrizzle, CloudLightning, CloudFog, Info, Clock, LoaderCircle, Settings };

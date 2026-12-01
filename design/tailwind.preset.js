@@ -7,6 +7,8 @@ module.exports = {
       brand: { DEFAULT:"var(--brand)", hover:"var(--brand-hover)", fg:"var(--brand-fg)", subtle:"var(--brand-subtle)", "subtle-fg":"var(--brand-subtle-fg)", border:"var(--brand-border)" },
       accent: { DEFAULT:"var(--accent)", subtle:"var(--accent-subtle)", "subtle-fg":"var(--accent-subtle-fg)" },
       bg: "var(--bg)",
+      side: { bg:"var(--side-bg)", "bg-end":"var(--side-bg-end)", hover:"var(--side-hover)", text:"var(--side-text)", muted:"var(--side-muted)", border:"var(--side-border)", logo:"var(--side-logo)" },
+      spray: { bg:"var(--spray-bg)", fg:"var(--spray-fg)" },
       surface: { DEFAULT:"var(--surface)", muted:"var(--surface-muted)", sunken:"var(--surface-sunken)" },
       border: { DEFAULT:"var(--border)", strong:"var(--border-strong)" },
       text: { DEFAULT:"var(--text)", secondary:"var(--text-secondary)", muted:"var(--text-muted)", disabled:"var(--text-disabled)" },

@@ -9,12 +9,12 @@ import "./globals.css";
 
 export const metadata: Metadata = { title: "Aeromi", description: "Mapas prontos a partir de fotos de drone." };
 
-// Modo escuro por padrão; lembra a escolha do operador antes de pintar a tela (sem piscar).
-const themeScript = `try{var t=localStorage.getItem('terraco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
+// Tema claro por padrão; lembra a escolha do operador antes de pintar a tela (sem piscar).
+const themeScript = `try{var t=localStorage.getItem('aeromi-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
+    <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>{children}</body>
     </html>

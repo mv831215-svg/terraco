@@ -267,7 +267,7 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[1fr_340px]">
-      <div className="relative h-[max(560px,calc(100vh-300px))] overflow-hidden rounded-md border border-border bg-surface-sunken">
+      <div className="relative h-[max(560px,calc(100vh-270px))] overflow-hidden rounded-md border border-border bg-surface-sunken">
         <div ref={el} className="absolute inset-0" data-testid="spray-map" />
         {mapError && <div role="alert" className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-text-secondary">{mapError}</div>}
         <div className="absolute left-3 top-3 flex w-52 flex-col gap-2 rounded-md border border-border bg-surface p-2 shadow-md">
@@ -299,7 +299,9 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
         )}
       </div>
 
-      <div className="flex flex-col gap-3">
+      {/* painel da altura do mapa: os passos rolam e o botão de exportar fica sempre à vista */}
+      <div className="flex flex-col lg:h-[max(560px,calc(100vh-270px))]">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 lg:overflow-y-auto">
         <Card className="p-4">
           <h3 className="mb-3 text-lg font-semibold">1. Procurar manchas</h3>
           <div className="grid grid-cols-[1fr_120px] items-center gap-2 text-sm">
@@ -321,17 +323,13 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
         </Card>
 
         <Card className="p-4">
-          <h3 className="mb-3 text-lg font-semibold">2. Taxa fixa</h3>
+          <h3 className="mb-3 text-lg font-semibold">2. Taxa fixa e resumo</h3>
           <div className="grid grid-cols-[1fr_120px] items-center gap-2 text-sm">
             <label htmlFor="sp-rate" className="text-text-secondary">Volume de calda (L/ha)</label>
             <Input id="sp-rate" inputMode="decimal" className="num" value={rate} onChange={(e) => setRate(e.target.value)} aria-invalid={!rateOk} />
           </div>
           {!rateOk && <p role="alert" className="mt-2 text-xs text-danger">Informe a taxa entre 0,1 e 200 L/ha.</p>}
-        </Card>
-
-        <Card className="p-4">
-          <h3 className="mb-2 text-lg font-semibold">3. Resumo</h3>
-          <div className="num text-3xl font-semibold" data-testid="spray-area">{num(summary.spots_m2 / 10000, 2)} ha</div>
+          <div className="num mt-3 border-t border-border pt-3 text-3xl font-semibold" data-testid="spray-area">{num(summary.spots_m2 / 10000, 2)} ha</div>
           <p className="text-xs text-text-muted">a pulverizar em {num(summary.count)} {summary.count === 1 ? "mancha" : "manchas"}
             {summary.share != null && summary.field_m2 ? ` · ${num(100 * summary.share, 0)}% ${drawing.boundary ? "do talhão" : "da área mapeada"} (${num(summary.field_m2 / 10000, 2)} ha)` : ""}</p>
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm">
@@ -343,7 +341,8 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
 
         {overlaps > 0 && <Notice severity="warning" title="Manchas sobrepostas">{num(overlaps)} desenhada{overlaps > 1 ? "s passam" : " passa"} por cima de outra. A área comum conta duas vezes e pode receber calda dobrada.</Notice>}
 
-        <div className="sticky bottom-0 flex flex-col gap-2 bg-bg py-2">
+        </div>
+        <div className="flex flex-col gap-2 pt-3">
         <Button variant="primary" onClick={exportDrone} disabled={!summary.count || !rateOk || exporting || detecting !== null}><Download size={16} aria-hidden />Exportar para o drone</Button>
         <p className="text-xs text-text-muted">{local ? "Grava no cartão SD" : "Baixa um ZIP com"}: Shapefile (pasta DJI), KML, GeoJSON e planilha de resumo.</p>
         <p role="status" className="text-xs text-text-muted">{saveState === "saving" ? "Salvando…" : saveState === "error" ? "Não salvo" : "Salvo neste projeto"}</p>

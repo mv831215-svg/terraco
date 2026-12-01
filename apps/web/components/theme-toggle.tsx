@@ -8,7 +8,7 @@ export function ThemeToggle() {
   const toggle = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("terraco-theme", next); } catch { /* sem armazenamento: vale só nesta visita */ }
+    try { localStorage.setItem("aeromi-tema", next); } catch { /* sem armazenamento: vale só nesta visita */ }
     setDark(!dark);
   };
   return (

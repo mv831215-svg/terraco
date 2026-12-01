@@ -1027,6 +1027,18 @@ Aba "Pulverização" do projeto (`/projetos/{id}?aba=pulverizacao`). O operador 
   LEIA-ME. No programa grava no cartão SD sem substituir arquivos; no site baixa um ZIP.
 - **Exportar dados** (programa instalado): copia os resultados escolhidos para uma pasta, pendrive ou HD externo.
 
+### Painel e navegação (revisão de 01/12/2026, pedido do operador; substitui o visual de 30/11/2026)
+
+Menu lateral verde escuro (Painel, Projetos, Pulverização, Fila, Perfis, Máquinas, Clientes, Entregas e Revenda no
+site, Configurações), barra superior com busca, alertas, tema e usuário; tema claro por padrão. **Painel** (`/`):
+quatro totais, mapa do talhão em destaque, tempo para pulverizar, dados do levantamento, alertas recentes, projetos e
+computador. **Pulverização** (`/pulverizacao`): lista dos levantamentos com o resumo de cada plano.
+
+**Tempo para pulverizar:** MET Norway (uso comercial permitido, atribuição obrigatória, exige contato no pedido).
+Desligado por padrão. Painel "Tempo no talhão": temperatura, umidade, vento e direção, chuva, Delta T e ponto de
+orvalho (calculados), nuvens, pressão, 24 horas com a indicação de cada uma, melhor janela (2 h ou mais) e 5 dias; o serviço não informa rajada nem probabilidade de
+chuva fora dos países nórdicos. "Favorável" segue `spray-weather.json` (referência geral, a confirmar com agrônomo).
+
 ### A validar no Metashape (antes de fechar a fase 1) 
 
 - Rodar `run_stage.py` pelo módulo Python e por `metashape.exe -r` (com `-platform offscreen` ). 

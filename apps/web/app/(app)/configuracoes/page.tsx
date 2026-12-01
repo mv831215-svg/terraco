@@ -30,8 +30,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="Configurações" />
       {!admin && <Notice severity="info" title="Só donos e administradores alteram as configurações" className="mb-4" />}
-      <nav aria-label="Abas" className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
-        {TABS.map(([k, label]) => <Link key={k} href={`/configuracoes?aba=${k}`} aria-current={aba === k ? "page" : undefined} className={cn("flex h-control items-center whitespace-nowrap border-b-2 px-4 text-md font-medium no-underline", aba === k ? "border-brand text-brand" : "border-transparent text-text-secondary hover:text-text")}>{label}</Link>)}
+      <nav aria-label="Abas" className="mb-4 flex gap-2 overflow-x-auto pb-1">
+        {TABS.map(([k, label]) => <Link key={k} href={`/configuracoes?aba=${k}`} aria-current={aba === k ? "page" : undefined} className={cn("flex h-control items-center whitespace-nowrap rounded-sm border px-4 text-sm font-semibold no-underline", aba === k ? "border-brand bg-brand-subtle text-brand-subtle-fg" : "border-border bg-surface text-text-secondary hover:bg-surface-sunken")}>{label}</Link>)}
       </nav>
       {aba === "empresa" && (
         <Card className="max-w-xl"><CardTitle>Dados da empresa</CardTitle>

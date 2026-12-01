@@ -74,8 +74,12 @@ Tudo está em docs/especificacao.md. Leia a seção indicada antes de cada taref
 - Agente no dia a dia: `pythonw -m terraco_agent app` (sem terminal; log em `%APPDATA%\Terraco\agent.log`). Não rodar
   `run` junto: as duas formas usam a mesma fila.
 - Textos de alerta: só `terraco_pipeline/alerts.py` (tabela fixa). Números em pt-BR (vírgula decimal).
-- Visual aprovado em 30/11/2026: escuro por padrão, menu no topo, destaque na visão geral (`components/hero.tsx`). Um
-  trecho com `data-theme="dark"` fica escuro mesmo no tema claro; a marca própria entra por `brandCss` em `.brand-scope`.
+- Visual aprovado em 01/12/2026: claro por padrão, menu lateral verde (tokens `--side-*`), Painel com cartões, mapa do
+  talhão, tempo e alertas (`lib/server/dashboard.ts`). O tema escuro continua; a marca própria entra por `brandCss` em
+  `.brand-scope`. Não mostrar dado que o sistema não mede (sensores, solo, crescimento).
+- Previsão do tempo (`lib/server/weather.ts`): MET Norway, desligada até o operador informar um contato; envia só a
+  posição com 2 casas e respeita o intervalo mínimo de 3 h. Limites para pulverizar em `lib/data/spray-weather.json`.
+  O Open-Meteo gratuito não permite uso comercial.
 - Aplicação localizada (taxa fixa): busca em `terraco_pipeline/spray.py` (valores em `pulverizacao_padrao.json`, com
   cópia em `apps/web/lib/data/spray-defaults.json`); contas e arquivos para o drone em `apps/web/lib/spray.ts`. O plano
   fica em um arquivo por projeto (`TERRACO_DATA_DIR/spray/`), fora do `db.json`, que é lido a cada bloco do mapa.

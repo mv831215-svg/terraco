@@ -19,26 +19,9 @@
 
 @layer components {
   .num { @apply font-mono tabular-nums; }
-  /* Destaque da visão geral (W2): sempre escuro, com a prévia do último levantamento ao fundo. */
-  .hero-shade {
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent), color-mix(in srgb, var(--bg) 20%, transparent) 40%, var(--bg)),
-      linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent), transparent 70%);
-  }
-  .hero-empty { background: radial-gradient(120% 90% at 80% 10%, color-mix(in srgb, var(--brand) 22%, var(--bg)), var(--bg) 70%); }
-  .hero-title { font-size: var(--text-hero); line-height: 1; letter-spacing: -0.045em; font-weight: 800; overflow-wrap: anywhere; }
-  .hero-title-long { font-size: calc(var(--text-hero) * 0.45); line-height: 1.05; }
-  .hero-accent {
-    background: linear-gradient(160deg, var(--brand-hover), color-mix(in srgb, var(--brand) 65%, var(--bg)));
-    -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.08em;
-  }
-  .hero-script { font-family: "Segoe Script", "Snell Roundhand", cursive; font-style: italic; transform: rotate(-8deg); }
-  .card-shade { background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--bg) 94%, transparent)); }
-  /* Ilustrações dos cartões sem imagem na nuvem (arquivos grandes ficam na máquina: regra 6). */
-  .art-ortho { background: repeating-linear-gradient(115deg, var(--surface) 0 26px, var(--surface-sunken) 26px 52px); }
-  .art-terrain { background: repeating-radial-gradient(ellipse at 30% 120%, color-mix(in srgb, var(--brand) 28%, var(--surface)) 0 14px, var(--surface) 14px 30px); }
-  .art-contours { background: repeating-radial-gradient(ellipse at 110% -10%, var(--surface) 0 20px, color-mix(in srgb, var(--brand) 45%, var(--surface)) 20px 22px); }
-  .art-vegetation { background: linear-gradient(135deg, var(--vari-1), var(--vari-2) 35%, var(--vari-4) 70%, var(--vari-5)); }
+  /* Menu lateral e o cartão de foto no rodapé dele */
+  .side-gradient { background: linear-gradient(180deg, var(--side-bg), var(--side-bg-end)); }
+  .side-shade { background: linear-gradient(180deg, color-mix(in srgb, var(--side-bg-end) 8%, transparent), color-mix(in srgb, var(--side-bg-end) 94%, transparent)); }
   .overlay { background: var(--overlay); }
   .map-label { @apply rounded-sm bg-surface px-1 font-mono text-xs font-medium text-text shadow-sm; }
 }

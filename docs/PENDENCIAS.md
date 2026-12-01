@@ -103,6 +103,15 @@ o Shapefile com vários polígonos vêm de documentação de terceiros (PIX4Dfie
 XAG não foi pesquisado. A posição do mapa sem RTK/pontos de controle pode errar metros: avaliar um ajuste de
 deslocamento. Sensibilidade validada só em solo seco (UFRR). A migração `spray_plans` do Supabase não foi executada.
 
+## Novo layout (01/12/2026, a partir de uma imagem de referência; prévia aprovada)
+
+Aplicado ao painel e ao programa (0.3.0). Verificado: `check-design`, `tsc`, 68 testes Vitest, todas as telas no
+programa compilado sem erros nem rolagem lateral, e os mapas conferidos num navegador sem janela. A previsão do tempo
+foi testada só com respostas de exemplo: **nunca consultou o serviço real** (falta o contato do operador). Ficaram de
+fora, por não existirem dados: sensores de solo, gráfico de crescimento, aparelhos IoT e aplicativo de celular. As
+cores da seção "Design system" da especificação ficaram desatualizadas; a fonte é `design/tokens.css`. O roteiro
+`tests/e2e/flow.cjs` não foi rodado.
+
 ## O que NÃO foi feito
 
 - **T1.3 — validação com o piloto.** O UFRR rodou sem o painel (ver acima); as curvas saíram 11, não 14.

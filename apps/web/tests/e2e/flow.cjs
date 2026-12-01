@@ -42,7 +42,7 @@ const ok = (msg) => console.log(`  ✓ ${String(++step).padStart(2, "0")} ${msg}
   await page.getByLabel("E-mail").fill("e2e@teste.com");
   await page.getByLabel("Senha").fill("senha-forte-123");
   await page.getByRole("button", { name: "Criar conta" }).click();
-  await page.getByRole("heading", { name: "Visão geral" }).waitFor();
+  await page.getByRole("heading", { name: "Painel" }).waitFor();
   await page.getByText("Crie seu primeiro projeto").waitFor();
   await shot("01-visao-geral-vazia");
   ok("criar conta e ver a visão geral vazia (estado vazio)");

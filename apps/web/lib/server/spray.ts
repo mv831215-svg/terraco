@@ -28,7 +28,11 @@ const owns = (orgId: string, projectId: string) => read((db) => db.projects.some
 
 /** O que está gravado; null se o projeto ainda não tem plano (ou é de outra empresa). */
 export function storedPlan(orgId: string, projectId: string): SprayPlan | null {
-  if (!owns(orgId, projectId)) return null;
+  return owns(orgId, projectId) ? readPlan(orgId, projectId) : null;
+}
+
+/** Só para quem já tirou o projeto do banco desta empresa (evita reler o db.json a cada projeto). */
+export function readPlan(orgId: string, projectId: string): SprayPlan | null {
   try {
     const plan = JSON.parse(fs.readFileSync(file(projectId), "utf8")) as SprayPlan;
     return plan.org_id === orgId ? plan : null;

@@ -17,6 +17,7 @@ import { Notice } from "@/components/ui/notice";
 import { Pill, StatusPill } from "@/components/ui/pill";
 import { ProgressBar } from "@/components/ui/progress";
 import { Table, Td, Th } from "@/components/ui/table";
+import { Check, Clock, LoaderCircle, Minus, X } from "@/components/ui/icons";
 import { requireSession } from "@/lib/server/auth";
 import { read } from "@/lib/server/db";
 import { signedUrl } from "@/lib/server/storage";
@@ -27,6 +28,15 @@ import { cmPerPx, dateTime, bytes, duration, epsgLabel, ha, km, num } from "@/li
 import { cn } from "@/lib/cn";
 import { DELIVERABLE_OUTPUTS, JOB_STATUS, OUTPUT_LABEL, PROJECT_STATUS, SEVERITY, STAGE_LABEL, STAGE_ORDER, STAGE_SHORT } from "@/lib/stages";
 import type { Job, Stage } from "@/lib/types";
+
+const STEP = {
+  done: { tone: "border-brand bg-brand text-brand-fg", Icon: Check, label: "Concluída" },
+  running: { tone: "border-running-border bg-running-bg text-running", Icon: LoaderCircle, label: "Processando" },
+  failed: { tone: "border-danger-border bg-danger-bg text-danger", Icon: X, label: "Falhou" },
+  skipped: { tone: "border-border bg-surface-sunken text-text-muted", Icon: Minus, label: "Pulada" },
+  queued: { tone: "border-info-border bg-info-bg text-info", Icon: Clock, label: "Na fila" },
+  future: { tone: "border-border-strong bg-surface text-text-muted", Icon: Clock, label: "Pendente" },
+} as const;
 
 type SP = Promise<{ aba?: string; etapa?: string; entregar?: string }>;
 const TABS = [["mapa", "Mapa"], ["pulverizacao", "Pulverização"], ["etapas", "Etapas"], ["alertas", "Alertas"], ["arquivos", "Arquivos"], ["registro", "Registro"]] as const;
@@ -78,8 +88,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <Live active={Boolean(running) || p.status === "queued" || p.status === "draft"} />
       <PageHeader
         title={p.name}
+        badge={<StatusPill meta={PROJECT_STATUS[p.status]} />}
         subtitle={<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <StatusPill meta={PROJECT_STATUS[p.status]} />
           <span>{client?.name ?? "Sem cliente"}</span><span>{p.photos_count ? `${num(p.photos_count)} fotos` : "fotos ainda não checadas"}</span>
           <span>Perfil: {profile?.name ?? "—"}</span><span>Máquina: {machine?.name ?? "—"}</span>
           <span className="num">{epsgLabel(p.crs_epsg)}</span><span className="num">GSD {cmPerPx(p.gsd_cm)}</span><span className="num">{ha(p.area_ha)}</span>
@@ -104,29 +114,32 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         </Notice>
       )}
 
-      <ol aria-label="Linha de etapas" className="mb-5 grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-11">
-        {STAGE_ORDER.map((st) => {
-          const j = latest(st);
-          const skipped = skips.includes(st);
-          const status = skipped ? "skipped" : (j?.status ?? "future");
-          const tone = { done: "bg-success-bg text-success border-success-border", running: "bg-running-bg text-running border-running-border", failed: "bg-danger-bg text-danger border-danger-border", skipped: "bg-surface-sunken text-text-muted border-border", queued: "bg-info-bg text-info border-info-border", future: "bg-surface-sunken text-text-muted border-border" }[status];
-          const label = { done: "Concluída", running: "Processando", failed: "Falhou", skipped: "Pulada", queued: "Na fila", future: "Pendente" }[status];
-          return (
-            <li key={st}>
-              <Link href={`/projetos/${p.id}?aba=etapas&etapa=${st}`} aria-current={selected === st && aba === "etapas" ? "step" : undefined} className={cn("flex min-h-[64px] flex-col justify-between gap-1 rounded-sm border p-2 text-xs no-underline", tone, selected === st && aba === "etapas" && "shadow-focus")}>
-                <span className="font-medium text-text">{STAGE_SHORT[st]}</span>
-                <span className="flex items-center gap-1">{label}{status === "running" && j ? <span className="num">{num(j.progress)}%</span> : null}</span>
-                {status === "running" && j && <span className="h-[3px] overflow-hidden rounded-sm bg-surface"><span className="block h-full bg-running" style={{ width: `${j.progress}%` }} /></span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+      {/* projeto pronto, na pulverização: a linha de etapas dá lugar ao mapa */}
+      {!(aba === "pulverizacao" && !running && p.status === "done") && (
+        <ol aria-label="Linha de etapas" className="mb-4 flex overflow-x-auto rounded-lg border border-border bg-surface px-2 py-3 shadow-sm">
+          {STAGE_ORDER.map((st, i) => {
+            const j = latest(st);
+            const skipped = skips.includes(st);
+            const status = skipped ? "skipped" : (j?.status ?? "future");
+            const { tone, Icon, label } = STEP[status]; // cada estado tem um desenho próprio, além da cor e da palavra
+            return (
+              <li key={st} className="relative min-w-[76px] flex-1">
+                {i > 0 && <span aria-hidden className={cn("absolute right-1/2 top-3 h-0.5 w-full", status === "done" ? "bg-brand-border" : "bg-border")} />}
+                <Link href={`/projetos/${p.id}?aba=etapas&etapa=${st}`} title={`${STAGE_LABEL[st]}: ${label}`} aria-current={selected === st && aba === "etapas" ? "step" : undefined} className={cn("relative flex flex-col items-center gap-1 rounded-sm text-xs text-text-secondary no-underline", selected === st && aba === "etapas" && "font-bold text-text")}>
+                  <span className={cn("z-10 flex h-6 w-6 items-center justify-center rounded-full border", tone)}><Icon size={14} aria-hidden className={status === "running" ? "animate-spin" : undefined} /></span>
+                  <span className="whitespace-nowrap">{STAGE_SHORT[st]}</span>
+                  {status === "done" ? <span className="sr-only">{label}</span> : <span className="whitespace-nowrap text-text-muted">{label}{status === "running" && j ? <span className="num"> {num(j.progress)}%</span> : null}</span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      )}
       {running && <Card className="mb-5"><div className="mb-2 flex items-center justify-between gap-2 text-sm"><span className="font-medium">{STAGE_LABEL[running.stage]}</span><form action={cancelJobAction.bind(null, p.id, running.id)}><Button size="sm" variant="danger" type="submit">Cancelar etapa</Button></form></div><ProgressBar percent={running.progress} etaSeconds={running.eta_seconds} label={`Progresso: ${STAGE_LABEL[running.stage]}`} /></Card>}
 
-      <nav aria-label="Abas do projeto" className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
+      <nav aria-label="Abas do projeto" className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([k, label]) => (
-          <Link key={k} href={tabHref(k)} aria-current={aba === k ? "page" : undefined} className={cn("flex h-control items-center whitespace-nowrap border-b-2 px-4 text-md font-medium no-underline", aba === k ? "border-brand text-brand" : "border-transparent text-text-secondary hover:text-text")}>
+          <Link key={k} href={tabHref(k)} aria-current={aba === k ? "page" : undefined} className={cn("flex h-control items-center whitespace-nowrap rounded-sm border px-4 text-sm font-semibold no-underline", aba === k ? "border-brand bg-brand-subtle text-brand-subtle-fg" : "border-border bg-surface text-text-secondary hover:bg-surface-sunken")}>
             {label}{k === "alertas" && needReview.length ? <span className="num ml-2 rounded-sm bg-warning-bg px-1.5 text-xs text-warning">{needReview.length}</span> : null}
           </Link>
         ))}

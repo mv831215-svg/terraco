@@ -1,0 +1,10 @@
+{
+  "_nota": "Referência geral para pulverização aérea (vento, temperatura, umidade, Delta T e chuva). Ajustar com o agrônomo; a bula manda.",
+  "vento_min_kmh": 3,
+  "vento_max_kmh": 10,
+  "temperatura_max": 30,
+  "umidade_min": 55,
+  "delta_t_min": 2,
+  "delta_t_max": 8,
+  "chuva_max_mm": 0.1
+}
