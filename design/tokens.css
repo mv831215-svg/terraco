@@ -16,8 +16,8 @@
   --overlay:rgba(15,28,16,0.40);
   --accent:var(--amber-600); --accent-subtle:var(--amber-50); --accent-subtle-fg:var(--amber-700);
 
-  /* Menu lateral: verde escuro nos dois temas */
-  --side-bg:#0F2A1D; --side-bg-end:#0B2015; --side-hover:rgba(255,255,255,0.09); --side-text:#DCEBDF; --side-muted:#93B09E; --side-border:#1D3F2C; --side-logo:#8FD86A;
+  /* Menu lateral: verde #2E8B57 no tema claro (texto branco: 4,2:1 no topo, 5,2:1 no fim); escuro no tema escuro */
+  --side-bg:#2E8B57; --side-bg-end:#277A4C; --side-hover:rgba(255,255,255,0.14); --side-active:#FFFFFF; --side-text:#FFFFFF; --side-muted:#D9EEE1; --side-border:#5BAA80; --side-logo:#FFFFFF;
   /* Aplicação localizada (ícones e destaques) */
   --spray-bg:#FBE5F6; --spray-fg:#9C1C7D;
 
@@ -56,7 +56,7 @@
   --danger:#F87171;  --danger-bg:rgba(248,113,113,0.12);  --danger-border:rgba(248,113,113,0.30);
   --info:#38BDF8;    --info-bg:rgba(56,189,248,0.12);     --info-border:rgba(56,189,248,0.30);
   --running:#A78BFA; --running-bg:rgba(167,139,250,0.14); --running-border:rgba(167,139,250,0.32);
-  --side-bg:#0B170F; --side-bg-end:#07110B; --side-border:#1A2F21;
+  --side-bg:#0B170F; --side-bg-end:#07110B; --side-hover:rgba(255,255,255,0.09); --side-active:rgba(255,255,255,0.12); --side-text:#DCEBDF; --side-muted:#93B09E; --side-border:#1A2F21; --side-logo:#8FD86A;
   --spray-bg:rgba(255,79,216,0.14); --spray-fg:#FF9BE6;
   --map-contour-index:#E2A36B; --map-contour-minor:#C08552;
   --shadow-sm:0 1px 2px rgba(0,0,0,0.4); --shadow-md:0 4px 16px rgba(0,0,0,0.45); --shadow-lg:0 12px 32px rgba(0,0,0,0.55);
