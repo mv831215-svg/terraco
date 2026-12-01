@@ -29,7 +29,7 @@ export default async function PortalPage({ params }: { params: Promise<{ token: 
   const brand = deriveBrand(org.brand_color);
   const geo = mapOutputs.find((o) => o.type === "contours_geojson");
   const prev = mapOutputs.find((o) => o.type === "preview_png");
-  const exportMetrics = read((db) => [...db.jobs].reverse().find((j) => j.project_id === project.id && j.stage === "export" && j.status === "done")?.metrics);
+  const exportMetrics = read((db) => [...db.jobs].reverse().find((j) => j.project_id === project.id && j.stage === "export" && j.status === "done" && j.metrics["preview_bounds"])?.metrics);
   const contoursMetrics = read((db) => [...db.jobs].reverse().find((j) => j.project_id === project.id && j.stage === "contours" && j.status === "done")?.metrics);
   const corners = (exportMetrics?.["preview_bounds"] as [number, number][] | undefined) ?? null;
   const c = contoursMetrics?.["contours"] as { mestras: number } | undefined;

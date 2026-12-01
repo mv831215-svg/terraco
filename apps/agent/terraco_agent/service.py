@@ -214,6 +214,7 @@ class AgentService:
             self._current = None
         self._report(job, result)
         self.store.finish_job(jid, result.status, result.error_message)
+        self._last_poll = 0.0  # busca a próxima etapa já, sem esperar o intervalo
         return self.store.get_job(jid)
 
     def _run_deliver(self, row: dict) -> dict | None:

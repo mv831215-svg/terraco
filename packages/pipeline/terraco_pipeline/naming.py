@@ -15,10 +15,11 @@ PRODUCTS = {
     "contours_shp_zip": ("_curvas_shp.zip", "contours_shp"),  # .shp + .shx + .dbf + .prj juntos
     "report": ("_relatorio.pdf", "report_pdf"),
     "preview": ("_previa.webp", "preview_png"),
+    "map": ("_mapa.mbtiles", "map_tiles"),  # blocos em alta resolução; ficam na máquina do operador
 }
 OUTPUT_TYPES = (
     "orthomosaic_tif", "dtm_tif", "dsm_tif", "vari_color_tif", "vari_values_tif", "contours_shp",
-    "contours_dxf", "contours_geojson", "report_pdf", "preview_png", "preview_tiles", "comparison_png", "project_psx",
+    "contours_dxf", "contours_geojson", "report_pdf", "preview_png", "preview_tiles", "map_tiles", "comparison_png", "project_psx",
 )
 
 

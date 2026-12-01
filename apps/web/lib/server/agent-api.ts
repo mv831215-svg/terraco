@@ -3,6 +3,7 @@ import { z } from "zod";
 import { mutate, newId, nowIso, read } from "./db";
 import { DomainError, enqueueJob, log, machineByToken, nextStageAfter, pairMachine, refreshReviewState } from "./store";
 import { signedUrl } from "./storage";
+import { localMode, retireOtherMachines } from "./local";
 import type { DB, Job, Project, Stage } from "../types";
 
 // API entre agente e painel (/api/agent/*). Autenticação: Authorization: Bearer <agent_token> (o banco guarda só o hash).
@@ -76,6 +77,7 @@ function doPair(req: AgentRequest): AgentResponse {
   const body = parse(pair, req.body);
   try {
     const r = pairMachine(body.code, body.machine);
+    if (localMode()) retireOtherMachines(r.org.id, r.machine_id);
     return ok({ machine_id: r.machine_id, agent_token: r.agent_token, org: { id: r.org.id, name: r.org.name, brand_name: r.org.brand_name, brand_color: r.org.brand_color } });
   } catch (e) {
     fails.push(now);

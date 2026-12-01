@@ -1,0 +1,35 @@
+appId: br.aeromi.programa
+productName: Aeromi
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - main.js
+  - preload.js
+  - splash.html
+  - assets/**
+extraResources:
+  - from: build/panel
+    to: panel
+    filter: ["**/*"]
+  - from: build/python
+    to: python
+    filter: ["**/*"]
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch: x64
+  icon: assets/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Aeromi
+  installerLanguages: pt_BR
+  language: "1046"
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: Aeromi-Setup-${version}.${ext}

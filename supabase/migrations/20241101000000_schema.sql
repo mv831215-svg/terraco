@@ -154,7 +154,7 @@ create table public.outputs (
   org_id       uuid not null references public.organizations(id) on delete cascade,    -- [AJUSTE]
   project_id   uuid not null references public.projects(id) on delete cascade,
   type         text not null check (type in ('orthomosaic_tif','dtm_tif','dsm_tif','vari_color_tif','vari_values_tif','contours_shp',
-                 'contours_dxf','contours_geojson','report_pdf','preview_png','preview_tiles','comparison_png','project_psx')),
+                 'contours_dxf','contours_geojson','report_pdf','preview_png','preview_tiles','map_tiles','comparison_png','project_psx')),
   filename     text not null,
   size_bytes   bigint check (size_bytes is null or size_bytes >= 0),
   sha256       text check (sha256 is null or sha256 ~ '^[0-9a-f]{64}$'),

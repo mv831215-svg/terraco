@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 
 from .config import ConfigStore
@@ -27,6 +28,15 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--show", action="store_true", help="abre a janela de situação")
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--panel")
+    ls = sub.add_parser("local-setup", help="programa instalado: conecta ao painel local (usa --code se precisar)")
+    ls.add_argument("--panel", required=True)
+    ls.add_argument("--code", required=True)
+    ls.add_argument("--work-dir", required=True)
+    ls.add_argument("--dry-run", action="store_true")
+    ip = sub.add_parser("import-photos", help="copia as fotos (lista JSON na entrada padrão) e registra no projeto")
+    ip.add_argument("project_id")
+    ip.add_argument("--name", required=True)
+    sub.add_parser("photo-source", help="pasta sugerida para escolher as fotos (cartão do drone, se houver)")
     sub.add_parser("status")
     sub.add_parser("waiting", help="lista (JSON) os projetos que esperam a pasta das fotos")
     f = sub.add_parser("folder", help="escolhe a pasta das fotos de um projeto criado no painel")
@@ -45,11 +55,18 @@ def main(argv: list[str] | None = None) -> int:
         cfg.panel_url = a.panel
     if getattr(a, "dry_run", False):
         cfg.dry_run = True
-    cs.save(cfg)
+    if getattr(a, "work_dir", None):
+        cfg.work_dir = a.work_dir
+    if a.cmd not in ("import-photos", "photo-source"):  # não disputar o config.json com o serviço que está rodando
+        cs.save(cfg)
     if a.cmd == "app":
         from . import desktop
 
         return desktop.main(a.home, show=a.show)
+    if a.cmd in ("local-setup", "import-photos", "photo-source"):
+        from . import local
+
+        return local.run(a, cs, cfg)
     svc = AgentService(a.home, config=cfg)
     try:
         if a.cmd == "pair":
@@ -72,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
             if not svc.config.paired:
                 print("Esta máquina ainda não está pareada. Use: python -m terraco_agent pair <código>", file=sys.stderr)
                 return 1
+            (cs.home / "agent.pid").write_text(str(os.getpid()))
             svc.recover()
             if a.cmd == "once":
                 while svc.tick(force_poll=True) is not None:  # busca no painel e processa até acabar o trabalho

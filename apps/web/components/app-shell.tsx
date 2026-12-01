@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { brandCss, deriveBrand } from "@/lib/brand";
 import type { Session } from "@/lib/server/auth";
 import { read } from "@/lib/server/db";
+import { localMode } from "@/lib/server/local";
 
-/** Layout do painel: menu no topo e conteúdo até 1360 px. */
+/** Layout do painel: menu no topo e conteúdo até 1840 px. */
 export function AppShell({ session, children }: { session: Session; children: React.ReactNode }) {
   const { org, user, role } = session;
   const brand = deriveBrand(org.brand_color);
@@ -14,6 +15,7 @@ export function AppShell({ session, children }: { session: Session; children: Re
     queue: db.jobs.filter((j) => j.org_id === org.id && (j.status === "queued" || j.status === "running")).length,
     children: db.organizations.filter((o) => o.parent_org_id === org.id).length,
   }));
+  const local = localMode();
   const items: NavItem[] = [
     { href: "/", label: "Visão geral", icon: "overview" },
     { href: "/projetos", label: "Projetos", icon: "projects" },
@@ -21,8 +23,8 @@ export function AppShell({ session, children }: { session: Session; children: Re
     { href: "/maquinas", label: "Máquinas", icon: "machines" },
     { href: "/perfis", label: "Perfis", icon: "profiles" },
     { href: "/clientes", label: "Clientes", icon: "clients" },
-    { href: "/entregas", label: "Entregas", icon: "deliveries" },
-    ...(org.plan === "revenda" ? [{ href: "/revenda", label: "Revenda", icon: "reseller" as const }] : []),
+    ...(local ? [] : [{ href: "/entregas", label: "Entregas", icon: "deliveries" as const }]),
+    ...(!local && org.plan === "revenda" ? [{ href: "/revenda", label: "Revenda", icon: "reseller" as const }] : []),
     { href: "/configuracoes", label: "Configurações", icon: "settings" },
   ];
   const name = org.brand_name || org.name;
@@ -30,7 +32,7 @@ export function AppShell({ session, children }: { session: Session; children: Re
   return (
     <div className="brand-scope flex min-h-screen flex-col">
       <style>{brandCss(brand)}</style>
-      <header className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
+      <header className="mx-auto flex w-full max-w-[1840px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
         <div className="flex min-w-0 items-center gap-1">
           <MobileNav items={items} brandName={name} logoUrl={org.brand_logo_url} />
           <div className="max-w-[170px] sm:max-w-[240px]"><Brand brandName={name} logoUrl={org.brand_logo_url} /></div>
@@ -39,11 +41,13 @@ export function AppShell({ session, children }: { session: Session; children: Re
         <div className="flex items-center gap-2">
           <SettingsLink href={settings.href} label={settings.label} />
           <ThemeToggle />
-          <span className="hidden text-sm text-text-secondary 2xl:inline">{user.full_name} · {role === "owner" ? "Dono" : role === "admin" ? "Admin" : role === "operator" ? "Operador" : "Leitor"}</span>
-          <form action={signOutAction}><Button type="submit" variant="ghost" size="sm">Sair</Button></form>
+          {!local && <>
+            <span className="hidden text-sm text-text-secondary 2xl:inline">{user.full_name} · {role === "owner" ? "Dono" : role === "admin" ? "Admin" : role === "operator" ? "Operador" : "Leitor"}</span>
+            <form action={signOutAction}><Button type="submit" variant="ghost" size="sm">Sair</Button></form>
+          </>}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[1360px] flex-1 p-4">{children}</main>
+      <main className="mx-auto w-full max-w-[1840px] flex-1 p-4">{children}</main>
     </div>
   );
 }

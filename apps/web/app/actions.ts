@@ -61,6 +61,11 @@ export async function reprocessAction(projectId: string, stage: Stage, formData:
   store.reprocessFrom(s.org.id, s.user.id, projectId, stage, { profileId });
   revalidatePath(`/projetos/${projectId}`);
 }
+export async function requestMapAction(projectId: string): Promise<void> {
+  const s = await guardWrite();
+  store.requestMap(s.org.id, s.user.id, projectId);
+  revalidatePath(`/projetos/${projectId}`);
+}
 export async function cancelJobAction(projectId: string, jobId: string): Promise<void> {
   const s = await guardWrite();
   store.cancelJob(s.org.id, jobId);

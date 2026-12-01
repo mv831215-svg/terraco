@@ -373,6 +373,10 @@ RLS em todas as tabelas, com teste automático de que uma organização não lê
 
 ## Design system 
 
+**Programa instalável (30/11/2026, aprovado pelo operador):** o Aeromi passa a ser distribuído também como programa do
+Windows (`apps/desktop`), com painel e processamento no mesmo computador, sem login e sem nuvem. Entrega ao cliente por
+link, acesso remoto e revenda ficam só no painel on-line.
+
 **Atualização de 30/11/2026 (visual aprovado pelo operador; substitui o que divergir abaixo):** paleta verde-escuro com
 destaque verde-limão; tema escuro por padrão (o claro continua no botão de tema); menu no topo em pílulas, com
 Configurações destacado à direita, no lugar do menu lateral; conteúdo até 1360 px; botões e etiquetas arredondados

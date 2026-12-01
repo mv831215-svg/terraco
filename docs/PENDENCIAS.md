@@ -68,6 +68,29 @@ Não rodou: o roteiro `tests/e2e/flow.cjs` (precisa do Playwright). Nos cartões
 ilustração, porque esses rasters ficam na máquina (regra 6); para mostrar imagem real, o agente teria de enviar
 miniaturas leves. As janelas do agente usam as cores do tema escuro.
 
+## Programa instalável (30/11/2026, pedido do operador): `apps/desktop`
+
+Electron 45: sobe o painel (Next autocontido) só em 127.0.0.1 e o agente com um Python 3.12 embutido; sem login
+(`AEROMI_LOCAL=1`, chave por abertura no `middleware.ts`), pareamento automático, "Adicionar fotos" e "Abrir pasta"
+pela ponte `window.aeromi`. Dados em `%APPDATA%\Aeromi`; fotos e projetos em `~\Aeromi`. Instalador NSIS por usuário.
+Testado com Metashape simulado (código-fonte e executável empacotado): 11 etapas, reabertura com os dados, pedidos sem a
+chave recusados.
+
+**Falta:** assinatura de código (o Windows avisa "aplicativo desconhecido" em outro computador); atualização automática;
+instalar num computador limpo (sem Python nem este repositório); teste automático da janela real de escolher arquivos
+(o teste usa a variável `AEROMI_TESTE_FOTOS`); licença do Metashape ativada depois que o programa já está aberto;
+miniaturas do MDT e do VARI; entrega ao cliente (não existe no modo local). O `build.mjs` copia as bibliotecas do
+`.venv` do repositório. **Especificação:** este modo diverge do painel on-line com revenda; confirmar se o on-line
+continua no plano.
+
+### Mapa em alta resolução (30/11/2026)
+
+A exportação passou a gerar `<PROJETO>_mapa.mbtiles` (WebP, até o zoom mais próximo do GSD; no UFRR: zoom 23, 66 MB,
+6 s) e o mapa do programa instalado usa esses blocos (`/api/tiles`, só no modo local). Projetos antigos têm o botão
+"Gerar mapa em alta resolução", que roda a exportação com `only_map` sem regravar os outros arquivos: regravar o MDS
+falhou no UFRR com o erro 1224 do Windows (arquivo aberto em outro programa, não identificado). O painel on-line segue
+com a prévia reduzida; o tipo `map_tiles` não sobe para a nuvem.
+
 ## O que NÃO foi feito
 
 - **T1.3 — validação com o piloto.** O UFRR rodou sem o painel (ver acima); as curvas saíram 11, não 14.

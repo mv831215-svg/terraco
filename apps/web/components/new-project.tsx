@@ -15,7 +15,7 @@ export interface NPProfile { id: string; name: string; terrain: string; delivers
 export interface NPMachine { id: string; name: string; status: "online" | "busy" | "offline"; license: string; gpu: string | null }
 
 /** W4 — Novo projeto (modal de 720 px, 3 passos): Dados · Processamento · Fotos. */
-export function NewProjectButton({ clients, profiles, machines, variant = "primary" }: { clients: { id: string; name: string }[]; profiles: NPProfile[]; machines: NPMachine[]; variant?: "primary" | "secondary" }) {
+export function NewProjectButton({ clients, profiles, machines, variant = "primary", local = false }: { clients: { id: string; name: string }[]; profiles: NPProfile[]; machines: NPMachine[]; variant?: "primary" | "secondary"; local?: boolean }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
@@ -82,9 +82,15 @@ export function NewProjectButton({ clients, profiles, machines, variant = "prima
           </div>
 
           <div className={step === 3 ? "flex flex-col gap-3" : "hidden"}>
-            <Notice severity="info" title="A pasta das fotos fica no computador do operador">
-              {chosen ? <>A máquina <strong>{chosen.name}</strong> vai pedir a pasta das fotos.</> : "Escolha uma máquina no passo anterior."} As fotos nunca sobem para a nuvem: só status, alertas e prévias.
-            </Notice>
+            {local ? (
+              <Notice severity="info" title="As fotos vêm no próximo passo">
+                Depois de criar o projeto, clique em <strong>Adicionar fotos</strong>. Tudo fica neste computador.
+              </Notice>
+            ) : (
+              <Notice severity="info" title="A pasta das fotos fica no computador do operador">
+                {chosen ? <>A máquina <strong>{chosen.name}</strong> vai pedir a pasta das fotos.</> : "Escolha uma máquina no passo anterior."} As fotos nunca sobem para a nuvem: só status, alertas e prévias.
+              </Notice>
+            )}
             <dl className="grid grid-cols-[120px_1fr] gap-y-1 text-sm">
               <dt className="text-text-muted">Projeto</dt><dd>{name || "—"}</dd>
               <dt className="text-text-muted">Perfil</dt><dd>{profiles.find((p) => p.id === profile)?.name ?? "—"}</dd>

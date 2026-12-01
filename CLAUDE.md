@@ -68,6 +68,9 @@ Tudo está em docs/especificacao.md. Leia a seção indicada antes de cada taref
   (rasters sintéticos reais). API 2.3.2 exercitada com voo sintético e com o UFRR sem o painel (30/11/2026); falta o
   teste pelo painel e aprovar a comparação das curvas (T1.3).
 - No Windows o Metashape roda como `metashape.exe -r <script>` (sem `-platform offscreen`).
+- Programa instalável (`apps/desktop`): com Node 22 e pnpm no PATH, `cd apps/desktop && pnpm install && pnpm
+  instalador` gera `dist/Aeromi-Setup-*.exe`. `build.mjs` monta o painel e o Python embutido (bibliotecas do `.venv`).
+  No programa vale `AEROMI_LOCAL=1`; mudança no painel precisa funcionar nos dois modos (site e programa).
 - Agente no dia a dia: `pythonw -m terraco_agent app` (sem terminal; log em `%APPDATA%\Terraco\agent.log`). Não rodar
   `run` junto: as duas formas usam a mesma fila.
 - Textos de alerta: só `terraco_pipeline/alerts.py` (tabela fixa). Números em pt-BR (vírgula decimal).

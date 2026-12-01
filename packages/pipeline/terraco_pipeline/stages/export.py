@@ -7,7 +7,19 @@ from ..naming import output_name
 from .base import StageContext
 
 
+def _map(ctx: StageContext) -> None:
+    path = ctx.job.output_dir / output_name(ctx.job.project_name, "map")
+    ctx.progress(91, "Gerando o mapa em alta resolução")
+    ctx.api_.export_tiles(path, progress=ctx.sub_progress(91, 97))
+    ctx.add_output("map_tiles", path)
+
+
 def run(ctx: StageContext) -> None:
+    if ctx.job.options.get("only_map"):  # projeto já exportado: não regrava os outros arquivos, que podem estar abertos
+        previous = ctx.state.done.get("export", {}).get("metrics", {})
+        ctx.metrics.update({k: previous[k] for k in ("preview_bounds", "preview_px", "files", "report_pdf") if k in previous})
+        _map(ctx)
+        return
     ctx.need("compressao", "tiled", "overviews", "alfa", "nodata_mde")
     api, job, st, p = ctx.api_, ctx.job, ctx.state, ctx.params
     job.output_dir.mkdir(parents=True, exist_ok=True)
@@ -32,6 +44,7 @@ def run(ctx: StageContext) -> None:
         ctx.metrics["preview_bounds"] = [[round(lon, 7), round(lat, 7)] for lon, lat in bounds]  # o painel posiciona a prévia no mapa
     with Image.open(preview) as im:
         ctx.metrics["preview_px"] = list(im.size)
+    _map(ctx)
     if job.psx_path.exists():
         ctx.add_output("project_psx", job.psx_path)  # fica na máquina do operador (regra 6)
     ctx.metrics.update(files=len(ctx.outputs), report_pdf="pendente (T3.3)")

@@ -128,6 +128,10 @@ class MetashapeAPI(ABC):
     def export_vegetation_index(self, path_color: Path, path_values: Path, *, formula: str, faixa: tuple[float, float], progress: Progress = _noop) -> None: ...
 
     @abstractmethod
+    def export_tiles(self, path: Path, progress: Progress = _noop) -> None:
+        """Ortomosaico em blocos (MBTiles com WebP, Web Mercator) até a resolução original: o mapa amplia sem borrar."""
+        ...
+
     def export_preview(self, path: Path, max_side_px: int = 2048) -> list[tuple[float, float]] | None:
         """Grava a prévia (WebP) e devolve os cantos (lon, lat) em graus: topo-esquerdo, topo-direito, base-direita, base-esquerda."""
 
@@ -316,6 +320,24 @@ class RealMetashape(MetashapeAPI):
         finally:
             rt.enabled = False
 
+    def export_tiles(self, path, progress=_noop):
+        M, chunk = self.M, self.chunk
+        ortho = chunk.orthomosaic
+        if ortho is None:
+            raise MetashapeError("Não há ortomosaico para gerar o mapa.")
+        middle = M.Vector([(ortho.left + ortho.right) / 2, (ortho.top + ortho.bottom) / 2, 0.0])
+        lat = M.CoordinateSystem.transform(middle, ortho.crs, M.CoordinateSystem("EPSG::4326")).y
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.stem + "_tmp.mbtiles")
+        tmp.unlink(missing_ok=True)
+        chunk.exportRaster(
+            path=str(tmp), format=M.RasterFormatMBTiles, image_format=M.ImageFormatWebP, source_data=M.OrthomosaicData,
+            save_alpha=True, white_background=False, tile_width=256, tile_height=256,
+            max_zoom_level=tile_zoom(ortho.resolution, lat), progress=self._cb(progress),
+        )
+        os.replace(tmp, path)
+
     def export_preview(self, path, max_side_px=2048):
         from PIL import Image
 
@@ -350,6 +372,12 @@ class RealMetashape(MetashapeAPI):
 
     def import_shapes(self, path):
         self.chunk.importShapes(path=str(path), replace=False)  # A CONFIRMAR 2.3 (item 14)
+
+
+def tile_zoom(resolution_m: float, lat: float) -> int:
+    """Nível de zoom (blocos de 256 px) com pixel mais próximo do ortomosaico; acima disso só se repete informação."""
+    zoom = round(math.log2(156543.03392 * math.cos(math.radians(lat)) / resolution_m))
+    return max(14, min(24, zoom))
 
 
 # ==========================================================================================
@@ -554,6 +582,39 @@ class FakeMetashape(MetashapeAPI):
         ramp = np.array(VARI_RAMP, dtype=np.uint8)
         write_rgb_geotiff(path_color, ramp[step], e - extent / 2, n + extent / 2, px)
         self._ticks(progress, "Índice de vegetação", 2)
+
+    def export_tiles(self, path, progress=_noop):
+        self._call("export_tiles", path=str(path))
+        import io
+        import sqlite3
+
+        from PIL import Image
+
+        from . import crs as _crs
+
+        e, n = self._georef()
+        h = float(self.options.get("dem_extent_m", 180.0)) / 2
+        zone, north = _crs.zone_from_epsg(self._m.get("crs") if self._m.get("crs") in range(31971, 31986) else 31974)
+        (s_lat, w_lon), (n_lat, e_lon) = _crs.utm_to_wgs84(e - h, n - h, zone, north), _crs.utm_to_wgs84(e + h, n + h, zone, north)
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.unlink(missing_ok=True)
+        db = sqlite3.connect(path)
+        db.execute("CREATE TABLE metadata (name TEXT, value TEXT)")
+        db.execute("CREATE TABLE tiles (zoom_level INTEGER, tile_column INTEGER, tile_row INTEGER, tile_data BLOB)")
+        db.executemany("INSERT INTO metadata VALUES (?,?)", [("format", "webp"), ("bounds", f"{w_lon},{s_lat},{e_lon},{n_lat}")])
+        for z in (16, 17, 18):
+            size = 2 ** z
+            column = lambda lon: int((lon + 180) / 360 * size)
+            row = lambda lat: int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * size)
+            for x in range(column(w_lon), column(e_lon) + 1):
+                for y in range(row(n_lat), row(s_lat) + 1):
+                    data = io.BytesIO()
+                    Image.new("RGB", (256, 256), ((x * 40) % 256, (y * 40) % 256, 120)).save(data, "WEBP")
+                    db.execute("INSERT INTO tiles VALUES (?,?,?,?)", (z, x, size - 1 - y, data.getvalue()))
+        db.commit()
+        db.close()
+        self._ticks(progress, "Mapa em alta resolução", 2)
 
     def export_preview(self, path, max_side_px=2048):
         self._call("export_preview", path=str(path))

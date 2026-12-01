@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { read } from "./db";
+import { localAccount, localMode } from "./local";
 import type { Membership, Org, Role, User } from "../types";
 
 const secret = () => process.env.TERRACO_SECRET ?? "segredo-de-desenvolvimento";
@@ -43,7 +44,8 @@ export function parseSession(value: string | undefined): { userId: string; orgId
 }
 
 export async function getSession(): Promise<Session | null> {
-  const parsed = parseSession((await cookies()).get(COOKIE)?.value);
+  const cookie = (await cookies()).get(COOKIE)?.value; // lido antes: mantém a página dinâmica
+  const parsed = localMode() ? localAccount() : parseSession(cookie);
   if (!parsed) return null;
   return read((db) => {
     const membership = db.memberships.find((m) => m.user_id === parsed.userId && m.org_id === parsed.orgId);

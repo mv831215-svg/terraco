@@ -69,7 +69,7 @@ export const MACHINE_STATUS: Record<string, { label: string; tone: PillTone; ico
 export const OUTPUT_LABEL: Record<string, string> = {
   orthomosaic_tif: "Ortomosaico (GeoTIFF)", dtm_tif: "MDT (GeoTIFF)", dsm_tif: "MDS (GeoTIFF)", vari_color_tif: "VARI em cores",
   vari_values_tif: "VARI em valores", contours_shp: "Curvas (SHP)", contours_dxf: "Curvas (DXF)", contours_geojson: "Curvas (GeoJSON)",
-  report_pdf: "Relatório (PDF)", preview_png: "Prévia", preview_tiles: "Blocos de prévia", comparison_png: "Comparação antes/depois", project_psx: "Projeto do Agisoft",
+  report_pdf: "Relatório (PDF)", preview_png: "Prévia", preview_tiles: "Blocos de prévia", map_tiles: "Mapa em alta resolução", comparison_png: "Comparação antes/depois", project_psx: "Projeto do Agisoft",
 };
 
 // Arquivos leves sobem sozinhos; o resto só na entrega ao cliente (regra 6).

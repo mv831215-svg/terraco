@@ -1,0 +1,23 @@
+{
+  "name": "aeromi-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aeromi para Windows: painel e processamento num só programa",
+  "author": "Aeromi",
+  "main": "main.js",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "preparar": "node build.mjs",
+    "start": "electron .",
+    "instalador": "node build.mjs && electron-builder --win --publish never"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

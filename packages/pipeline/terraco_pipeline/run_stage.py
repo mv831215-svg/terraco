@@ -149,7 +149,11 @@ def run_stage(job: Job, api: MetashapeAPI | None = None, *, dry_run: bool = Fals
             error_message = f"O Metashape recusou a operação: {e}"
             _log_error(job, stage, traceback.format_exc())
     except Exception as e:  # noqa: BLE001 - queremos gravar qualquer falha no result.json
-        status, error_message = "failed", f"Erro inesperado na etapa {stage}: {e}"
+        status = "failed"
+        if any(code in str(e) for code in ("(1224)", "WinError 32", "WinError 1224")):  # Windows: arquivo em uso
+            error_message = f"Um arquivo do projeto está aberto em outro programa. Feche-o e tente de novo. Detalhe: {e}"
+        else:
+            error_message = f"Erro inesperado na etapa {stage}: {e}"
         _log_error(job, stage, traceback.format_exc())
     return finish()
 

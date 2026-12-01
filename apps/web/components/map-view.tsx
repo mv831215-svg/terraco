@@ -9,6 +9,8 @@ export interface MapProps {
   imageUrl?: string | null;
   imageCorners?: [number, number][] | null; // [lon,lat] TL, TR, BR, BL
   controls?: boolean;
+  /** Blocos em alta resolução (programa instalado). */
+  tiles?: { url: string; bounds: [number, number, number, number]; minzoom: number; maxzoom: number } | null;
   height?: number | string;
 }
 type Layer = "ortho" | "contours" | "compare";
@@ -16,7 +18,7 @@ type Layer = "ortho" | "contours" | "compare";
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /** Mapa MapLibre: ortomosaico (prévia), curvas mestras/intermediárias (cores dos tokens), brutas tracejadas no "Comparar" e medição. */
-export function MapView({ geojsonUrl, imageUrl, imageCorners, controls = true, height = "100%" }: MapProps) {
+export function MapView({ geojsonUrl, imageUrl, imageCorners, tiles, controls = true, height = "100%" }: MapProps) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("maplibre-gl").Map | null>(null);
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ ortho: true, contours: true, compare: false });
@@ -35,7 +37,7 @@ export function MapView({ geojsonUrl, imageUrl, imageCorners, controls = true, h
         const map = new maplibre.Map({
           container: el.current,
           style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--surface-sunken") } }] },
-          center: [0, 0], zoom: 1, attributionControl: false, dragRotate: false,
+          center: [0, 0], zoom: 1, maxZoom: 24, attributionControl: false, dragRotate: false,
         });
         mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
@@ -47,13 +49,20 @@ export function MapView({ geojsonUrl, imageUrl, imageCorners, controls = true, h
             map.addLayer({ id: "ortho", type: "raster", source: "ortho", paint: { "raster-fade-duration": 0 } });
             imageCorners.forEach(([lo, la]) => extend(lo, la));
           }
+          if (tiles) { // por cima da prévia, que continua visível quando se afasta além do primeiro nível
+            map.addSource("blocos", { type: "raster", tiles: [window.location.origin + tiles.url], // em tela ampliada, pede o nível seguinte para o mapa não amaciar
+              tileSize: Math.round(256 / Math.min(2, Math.max(1, window.devicePixelRatio))), bounds: tiles.bounds, minzoom: tiles.minzoom, maxzoom: tiles.maxzoom });
+            map.addLayer({ id: "blocos", type: "raster", source: "blocos" });
+            extend(tiles.bounds[0], tiles.bounds[1]);
+            extend(tiles.bounds[2], tiles.bounds[3]);
+          }
           if (geojsonUrl) {
             const gj = await (await fetch(geojsonUrl)).json();
             for (const f of gj.features as Array<{ geometry: { coordinates: [number, number][] }; properties: { tipo: string; elev: number } }>) f.geometry.coordinates.forEach(([lo, la]) => extend(lo, la));
             map.addSource("curvas", { type: "geojson", data: gj });
             map.addLayer({ id: "brutas", type: "line", source: "curvas", filter: ["==", ["get", "tipo"], "BRUTA"], layout: { visibility: "none" }, paint: { "line-color": cssVar("--map-contour-removed"), "line-width": 1, "line-dasharray": [3, 2] } });
-            map.addLayer({ id: "intermediarias", type: "line", source: "curvas", filter: ["==", ["get", "tipo"], "INTERMEDIARIA"], paint: { "line-color": cssVar("--map-contour-minor"), "line-width": 0.8 } });
-            map.addLayer({ id: "mestras", type: "line", source: "curvas", filter: ["==", ["get", "tipo"], "MESTRA"], paint: { "line-color": cssVar("--map-contour-index"), "line-width": 1.6 } });
+            map.addLayer({ id: "intermediarias", type: "line", source: "curvas", filter: ["==", ["get", "tipo"], "INTERMEDIARIA"], paint: { "line-color": cssVar("--map-contour-minor"), "line-width": ["interpolate", ["linear"], ["zoom"], 17, 0.8, 22, 2] } });
+            map.addLayer({ id: "mestras", type: "line", source: "curvas", filter: ["==", ["get", "tipo"], "MESTRA"], paint: { "line-color": cssVar("--map-contour-index"), "line-width": ["interpolate", ["linear"], ["zoom"], 17, 1.6, 22, 3.5] } });
             // rótulo de altitude só nas mestras (HTML: não depende de fontes de mapa)
             for (const f of gj.features) {
               if (f.properties.tipo !== "MESTRA") continue;
@@ -86,13 +95,13 @@ export function MapView({ geojsonUrl, imageUrl, imageCorners, controls = true, h
       }
     })();
     return () => { cancelled = true; markers.current.forEach((m) => m.remove()); markers.current = []; mapRef.current?.remove(); mapRef.current = null; };
-  }, [geojsonUrl, imageUrl, imageCorners]);
+  }, [geojsonUrl, imageUrl, imageCorners, tiles?.url]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
     const vis = (id: string, on: boolean) => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); };
-    vis("ortho", layers.ortho); vis("mestras", layers.contours); vis("intermediarias", layers.contours); vis("brutas", layers.compare);
+    vis("ortho", layers.ortho); vis("blocos", layers.ortho); vis("mestras", layers.contours); vis("intermediarias", layers.contours); vis("brutas", layers.compare);
   }, [layers, ready]);
 
   // Medição de distância (e área quando há 3 pontos ou mais)

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cancelJobAction, pauseAction, reprocessAction, resolveAlertAction, uploadOutputAction } from "@/app/actions";
+import { cancelJobAction, pauseAction, reprocessAction, requestMapAction, resolveAlertAction, uploadOutputAction } from "@/app/actions";
 import { PageHeader } from "@/components/app-shell";
 import { DeliveryDialog } from "@/components/delivery-dialog";
+import { AddPhotos, OpenFolder } from "@/components/desktop";
 import { Live } from "@/components/live";
 import { MapView } from "@/components/map-view";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -16,6 +17,8 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { requireSession } from "@/lib/server/auth";
 import { read } from "@/lib/server/db";
 import { signedUrl } from "@/lib/server/storage";
+import { localMode } from "@/lib/server/local";
+import { tileSet } from "@/lib/server/tiles";
 import { visibleProfiles } from "@/lib/server/store";
 import { cmPerPx, dateTime, bytes, duration, epsgLabel, ha, km, num } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -52,13 +55,17 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const selected = (STAGE_ORDER as string[]).includes(q.etapa ?? "") ? (q.etapa as Stage) : (running?.stage ?? failedJob?.stage ?? "photo_check") as Stage;
   const geo = outputs.find((o) => o.type === "contours_geojson" && o.storage_path);
   const prev = outputs.find((o) => o.type === "preview_png" && o.storage_path);
-  const exportJob = [...jobs].reverse().find((j) => j.stage === "export" && j.status === "done");
+  const exportJob = [...jobs].reverse().find((j) => j.stage === "export" && j.status === "done" && j.metrics["preview_bounds"]);
   const corners = (exportJob?.metrics["preview_bounds"] as [number, number][] | undefined) ?? null;
   const cj = [...jobs].reverse().find((j) => j.stage === "contours" && j.status === "done");
   const c = cj?.metrics["contours"] as { antes: number; depois: number; mestras: number; comprimento_km: number; corrigido_pct: number } | undefined;
   const profiles = visibleProfiles(s.org.id);
   const canDeliver = p.status === "done" || p.status === "needs_review" || p.status === "delivered";
   const tabHref = (t: string) => `/projetos/${p.id}?aba=${t}`;
+  const local = localMode();
+  const tiles = local ? tileSet(s.org.id, p.id) : null;
+  const lowResolution = local && !tiles && !running && p.status !== "queued" && Boolean(prev) && Boolean(exportJob);
+  const resultFile = outputs.find((o) => o.type === "orthomosaic_tif" && o.local_path) ?? outputs.find((o) => o.local_path);
 
   return (
     <>
@@ -73,14 +80,16 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         </span>}
         actions={<>
           {["running", "queued", "draft"].includes(p.status) && <form action={pauseAction.bind(null, p.id, !p.paused)}><Button type="submit" variant="secondary">{p.paused ? "Retomar" : "Pausar"}</Button></form>}
-          {canDeliver && <DeliveryDialog projectId={p.id} projectName={p.name} defaultOpen={q.entregar === "1"} openAlerts={needReview.map((a) => ({ id: a.id, title: a.title, message: a.message, severity: a.severity }))}
+          {local && canDeliver && resultFile?.local_path && <OpenFolder path={resultFile.local_path} label="Abrir pasta dos resultados" variant="primary" />}
+          {!local && canDeliver && <DeliveryDialog projectId={p.id} projectName={p.name} defaultOpen={q.entregar === "1"} openAlerts={needReview.map((a) => ({ id: a.id, title: a.title, message: a.message, severity: a.severity }))}
             outputs={outputs.filter((o) => DELIVERABLE_OUTPUTS.has(o.type)).map((o) => ({ id: o.id, label: OUTPUT_LABEL[o.type] ?? o.type, filename: o.filename, size: o.size_bytes, onCloud: Boolean(o.storage_path) }))} />}
         </>}
       />
 
       {p.paused && <Notice severity="info" title="Projeto pausado" className="mb-4">As próximas etapas esperam. Use “Retomar” para continuar.</Notice>}
-      {p.status === "needs_review" && <Notice severity="warning" title="Este projeto precisa de conferência" className="mb-4">Confira os alertas abaixo e marque como conferidos antes de entregar ao cliente.</Notice>}
-      {p.status === "draft" && !running && <Notice severity="info" title="Aguardando a máquina" className="mb-4">A máquina {machine?.name ?? ""} vai pedir a pasta das fotos para começar. As fotos ficam no computador do operador.</Notice>}
+      {p.status === "needs_review" && <Notice severity="warning" title="Este projeto precisa de conferência" className="mb-4">Confira os alertas abaixo e marque como conferidos antes de {localMode() ? "usar os resultados" : "entregar ao cliente"}.</Notice>}
+      {local && p.status === "draft" && !running && !p.paused && <AddPhotos projectId={p.id} projectName={p.name} />}
+      {!local && p.status === "draft" && !running && <Notice severity="info" title="Aguardando a máquina" className="mb-4">A máquina {machine?.name ?? ""} vai pedir a pasta das fotos para começar. As fotos ficam no computador do operador.</Notice>}
       {failedJob && (
         <Notice severity="danger" title={`A etapa “${STAGE_LABEL[failedJob.stage]}” falhou`} className="mb-4"
           actions={<form action={reprocessAction.bind(null, p.id, failedJob.stage)}><Button type="submit" size="sm" variant="secondary">Tentar de novo</Button></form>}>
@@ -116,10 +125,17 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         ))}
       </nav>
 
+      {aba === "mapa" && lowResolution && (
+        <Notice severity="info" title="Este projeto só tem o mapa reduzido" className="mb-4"
+          actions={<form action={requestMapAction.bind(null, p.id)}><Button type="submit" size="sm" variant="secondary">Gerar mapa em alta resolução</Button></form>}>
+          Leva menos de um minuto. Não repete o processamento nem altera os outros arquivos.
+        </Notice>
+      )}
+
       {aba === "mapa" && (
-        <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-          <div className="h-[520px]">
-            {geo || prev ? <MapView geojsonUrl={geo ? signedUrl(geo.id, "GET", 900) : null} imageUrl={prev ? signedUrl(prev.id, "GET", 900) : null} imageCorners={corners} />
+        <div className="grid items-start gap-4 lg:grid-cols-[1fr_340px]">
+          <div className="h-[max(520px,calc(100vh-300px))]">
+            {geo || prev || tiles ? <MapView tiles={tiles} geojsonUrl={geo ? signedUrl(geo.id, "GET", 900) : null} imageUrl={prev ? signedUrl(prev.id, "GET", 900) : null} imageCorners={corners} />
               : <EmptyState title="O mapa aparece quando a prévia chegar">Assim que a máquina terminar a exportação, o ortomosaico e as curvas aparecem aqui.</EmptyState>}
           </div>
           <div className="flex flex-col gap-4">
@@ -148,7 +164,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                   <dt className="text-text-secondary">Terreno corrigido</dt><dd className="num">{num(c.corrigido_pct, 1)}%</dd>
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {(["contours_dxf", "contours_shp"] as const).map((t) => { const o = outputs.find((x) => x.type === t); if (!o) return null; return o.storage_path ? <LinkButton key={t} size="sm" variant="secondary" href={signedUrl(o.id, "GET", 900, o.filename)}>{t === "contours_dxf" ? "DXF" : "SHP"}</LinkButton> : <Pill key={t} tone="neutral" icon="info">{t === "contours_dxf" ? "DXF" : "SHP"} na máquina</Pill>; })}
+                  {(["contours_dxf", "contours_shp"] as const).map((t) => { const o = outputs.find((x) => x.type === t); if (!o) return null; if (local && o.local_path) return <OpenFolder key={t} path={o.local_path} label={t === "contours_dxf" ? "DXF" : "SHP"} variant="secondary" />; return o.storage_path ? <LinkButton key={t} size="sm" variant="secondary" href={signedUrl(o.id, "GET", 900, o.filename)}>{t === "contours_dxf" ? "DXF" : "SHP"}</LinkButton> : <Pill key={t} tone="neutral" icon="info">{t === "contours_dxf" ? "DXF" : "SHP"} na máquina</Pill>; })}
                 </div>
               </Card>
             )}
@@ -210,8 +226,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             {outputs.map((o) => (
               <tr key={o.id}>
                 <Td className="num break-all">{o.filename}</Td><Td>{OUTPUT_LABEL[o.type] ?? o.type}</Td><Td align="right" mono>{bytes(o.size_bytes)}</Td>
-                <Td>{o.storage_path ? <Pill tone="success" icon="circle-check">Na nuvem</Pill> : <Pill tone="neutral" icon="info">Na máquina {machine?.name ?? ""}</Pill>}</Td>
-                <Td>{o.storage_path ? <LinkButton size="sm" variant="ghost" href={signedUrl(o.id, "GET", 900, o.filename)}>Baixar</LinkButton>
+                <Td>{local ? <Pill tone="success" icon="circle-check">Neste computador</Pill> : o.storage_path ? <Pill tone="success" icon="circle-check">Na nuvem</Pill> : <Pill tone="neutral" icon="info">Na máquina {machine?.name ?? ""}</Pill>}</Td>
+                <Td>{local ? (o.local_path ? <OpenFolder path={o.local_path} /> : <span className="text-xs text-text-muted">—</span>) : o.storage_path ? <LinkButton size="sm" variant="ghost" href={signedUrl(o.id, "GET", 900, o.filename)}>Baixar</LinkButton>
                   : o.type !== "project_psx" ? <form action={uploadOutputAction.bind(null, p.id, o.id)}><Button size="sm" variant="ghost" type="submit">Enviar à nuvem</Button></form> : <span className="text-xs text-text-muted">só na máquina</span>}</Td>
               </tr>
             ))}

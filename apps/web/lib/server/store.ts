@@ -300,6 +300,20 @@ export function reprocessFrom(orgId: string, userId: string, projectId: string, 
   });
 }
 
+/** Programa instalado: gera só o mapa em alta resolução de um projeto já exportado. */
+export function requestMap(orgId: string, userId: string, projectId: string) {
+  mutate((db) => {
+    const p = db.projects.find((x) => x.id === projectId && x.org_id === orgId);
+    if (!p) throw new DomainError("Projeto não encontrado.", 404);
+    if (db.jobs.some((j) => j.project_id === p.id && (j.status === "running" || j.status === "queued"))) throw new DomainError("Há uma etapa em andamento. Espere terminar.");
+    const prev = db.jobs.filter((j) => j.project_id === p.id && j.stage === "export").reduce((m, j) => Math.max(m, j.attempt), 0);
+    enqueueJob(db, p, "export", { attempt: prev + 1, options: { only_map: true } });
+    p.status = "queued"; p.current_stage = "export"; p.updated_at = nowIso();
+    log(db, p, "info", "Gerando o mapa em alta resolução.");
+    audit(db, orgId, userId, "project.map", "project", p.id);
+  });
+}
+
 export function cancelJob(orgId: string, jobId: string) {
   mutate((db) => {
     const j = db.jobs.find((x) => x.id === jobId && x.org_id === orgId);
