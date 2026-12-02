@@ -23,7 +23,7 @@ export function FieldMap({ boundary, spots, ...base }: BaseMap & { boundary: Lng
         if (cancelled || !el.current) return;
         const map = new maplibre.Map({
           container: el.current,
-          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--surface-sunken") } }] },
+          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--map-bg") } }] },
           center: [0, 0], zoom: 1, maxZoom: 24, attributionControl: false, dragRotate: false,
           scrollZoom: false, // a roda do mouse rola o painel
         });

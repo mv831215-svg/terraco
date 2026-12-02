@@ -20,7 +20,7 @@ export default async function PortalPage({ params }: { params: Promise<{ token: 
   if (r.state !== "ok" || !("delivery" in r)) {
     const company = "org" in r && r.org ? (r.org.brand_name || r.org.name) : "a empresa responsável";
     return (
-      <main className="flex min-h-screen items-center justify-center bg-bg p-4">
+      <main className="flex min-h-screen items-center justify-center p-4">
         <Card className="max-w-md text-center"><h1 className="mb-2 text-xl font-semibold">Link indisponível</h1><p className="text-sm text-text-secondary">Este link não está mais disponível. Fale com {company}.</p></Card>
       </main>
     );
@@ -35,7 +35,7 @@ export default async function PortalPage({ params }: { params: Promise<{ token: 
   const c = contoursMetrics?.["contours"] as { mestras: number } | undefined;
   const files = outputs.filter((o) => o.type !== "project_psx");
   return (
-    <div className="brand-scope flex min-h-screen flex-col bg-bg">
+    <div className="brand-scope flex min-h-screen flex-col">
       <style>{brandCss(brand)}</style>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 md:px-6">
         <div className="flex items-center gap-3">

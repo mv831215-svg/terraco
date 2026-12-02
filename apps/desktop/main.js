@@ -335,7 +335,7 @@ function zoomKeys(event, input) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 1000, minHeight: 680, show: false, title: "Aeromi", icon: ICON,
-    backgroundColor: "#F5F8F3", autoHideMenuBar: true,
+    backgroundColor: "#0E1D13", autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.once("ready-to-show", () => win.show());

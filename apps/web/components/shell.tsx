@@ -18,7 +18,7 @@ export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: 
         return (
           <Link
             key={it.href} href={it.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-            className={cn("flex h-10 items-center gap-3 rounded-sm px-3 text-sm no-underline", active ? "bg-side-active font-semibold text-brand" : "font-medium text-side-text hover:bg-side-hover")}
+            className={cn("flex h-10 items-center gap-3 rounded-sm px-3 text-sm no-underline", active ? "bg-side-active font-semibold text-side-on-active" : "font-medium text-side-text hover:bg-side-hover")}
           >
             <Icon size={18} aria-hidden />
             <span className="truncate">{it.label}</span>
