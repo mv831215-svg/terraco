@@ -16,8 +16,8 @@
   --overlay:rgba(15,28,16,0.40);
   --accent:var(--amber-600); --accent-subtle:var(--amber-50); --accent-subtle-fg:var(--amber-700);
 
-  /* Menu lateral: verde #2E8B57 no tema claro (texto branco: 4,2:1 no topo, 5,2:1 no fim); escuro no tema escuro */
-  --side-bg:#2E8B57; --side-bg-end:#277A4C; --side-hover:rgba(255,255,255,0.14); --side-active:#FFFFFF; --side-text:#FFFFFF; --side-muted:#D9EEE1; --side-border:#5BAA80; --side-logo:#FFFFFF;
+  /* Menu lateral: verde-oliva #6E8B3D no tema claro (texto branco: 3,9:1 no topo, 4,9:1 no fim); escuro no tema escuro */
+  --side-bg:#6E8B3D; --side-bg-end:#5E7A33; --side-hover:rgba(255,255,255,0.16); --side-active:#FFFFFF; --side-text:#FFFFFF; --side-muted:#E6EED8; --side-border:#93AB66; --side-logo:#FFFFFF;
   /* Aplicação localizada (ícones e destaques) */
   --spray-bg:#FBE5F6; --spray-fg:#9C1C7D;
 

@@ -1029,7 +1029,7 @@ Aba "Pulverização" do projeto (`/projetos/{id}?aba=pulverizacao`). O operador 
 
 ### Painel e navegação (revisão de 01/12/2026, pedido do operador; substitui o visual de 30/11/2026)
 
-Menu lateral verde #2E8B57 (Painel, Projetos, Pulverização, Fila, Perfis, Máquinas, Clientes, Entregas e Revenda no
+Menu lateral verde-oliva #6E8B3D (Painel, Projetos, Pulverização, Fila, Perfis, Máquinas, Clientes, Entregas e Revenda no
 site, Configurações), barra superior com busca, alertas, tema e usuário; tema claro por padrão. **Painel** (`/`):
 quatro totais, mapa do talhão em destaque, tempo para pulverizar, dados do levantamento, alertas recentes, projetos e
 computador. **Pulverização** (`/pulverizacao`): lista dos levantamentos com o resumo de cada plano.

@@ -74,7 +74,7 @@ Tudo está em docs/especificacao.md. Leia a seção indicada antes de cada taref
 - Agente no dia a dia: `pythonw -m terraco_agent app` (sem terminal; log em `%APPDATA%\Terraco\agent.log`). Não rodar
   `run` junto: as duas formas usam a mesma fila.
 - Textos de alerta: só `terraco_pipeline/alerts.py` (tabela fixa). Números em pt-BR (vírgula decimal).
-- Visual aprovado em 01/12/2026: claro por padrão, menu lateral verde #2E8B57 (tokens `--side-*`), Painel com cartões, mapa do
+- Visual aprovado em 01/12/2026: claro por padrão, menu lateral verde-oliva #6E8B3D (tokens `--side-*`), Painel com cartões, mapa do
   talhão, tempo e alertas (`lib/server/dashboard.ts`). O tema escuro continua; a marca própria entra por `brandCss` em
   `.brand-scope`. Não mostrar dado que o sistema não mede (sensores, solo, crescimento).
 - Previsão do tempo (`lib/server/weather.ts`): MET Norway, desligada até o operador informar um contato; envia só a
