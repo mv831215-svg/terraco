@@ -9,7 +9,6 @@ import { LinkButton } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
 import { ArrowRight, Box, Camera, Cpu, FolderOpen, HardDrive, Layers, MapIcon, Mountain, Scan, SprayCan, StateIcon, TriangleAlert } from "@/components/ui/icons";
-import { Donut } from "@/components/ui/donut";
 import { Pill, StatusPill } from "@/components/ui/pill";
 import { ProgressBar } from "@/components/ui/progress";
 import { IconTile, Stat, type Tone } from "@/components/ui/stat";
@@ -136,7 +135,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             ) : <p className="text-sm text-text-secondary">Os dados aparecem quando o processamento avançar.</p>}
           </Card>
           {computer}
-          <Card>
+          <Card className="xl:col-span-2">
             <CardTitle action={<LinkButton size="sm" href="/projetos"><FolderOpen size={14} aria-hidden />Ver todos</LinkButton>}>Projetos</CardTitle>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
               {d.rows.slice(0, 4).map(({ project: p, preview }) => {
@@ -161,11 +160,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 );
               })}
             </ul>
-          </Card>
-          <Card>
-            <CardTitle>Situação dos projetos</CardTitle>
-            <Donut center={`${Math.round((100 * d.done) / Math.max(1, d.projects.length))}%`} caption="dos projetos prontos"
-              parts={[{ label: "Prontos", value: d.done, tone: "success" }, { label: "Em andamento", value: d.working, tone: "info" }, { label: "Outros", value: Math.max(0, d.projects.length - d.done - d.working), tone: "warning" }]} />
           </Card>
         </div>
       )}

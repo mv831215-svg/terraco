@@ -8,7 +8,7 @@ const tokens = fs.readFileSync(path.resolve(__dirname, "../../../design/tokens.c
 describe("aplicativo na tela de início", () => {
   it("as cores do manifesto são as dos tokens do tema claro", () => {
     expect(tokens).toContain(`--bg:${PWA_BACKGROUND}`);
-    expect(tokens).toContain(`--pwa-theme:${PWA_THEME}`);
+    expect(tokens).toContain(`--side-bg:${PWA_THEME}`);
   });
   it("os ícones existem com o tamanho certo", () => {
     const size = (f: string) => { const b = fs.readFileSync(path.resolve(__dirname, "..", f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

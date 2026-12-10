@@ -35,7 +35,7 @@ export function MapView({ geojsonUrl, imageUrl, imageCorners, tiles, controls = 
         if (cancelled || !el.current) return;
         const map = new maplibre.Map({
           container: el.current,
-          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--map-bg") } }] },
+          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--surface-sunken") } }] },
           center: [0, 0], zoom: 1, maxZoom: 24, attributionControl: false, dragRotate: false,
         });
         mapRef.current = map;
@@ -67,7 +67,7 @@ export function MapView({ geojsonUrl, imageUrl, imageCorners, tiles, controls = 
           if (bounds) map.fitBounds(bounds, { padding: 32, animate: false });
           // Acompanha a troca de tema claro/escuro sem recriar o mapa.
           const repaint = () => {
-            map.setPaintProperty("bg", "background-color", cssVar("--map-bg"));
+            map.setPaintProperty("bg", "background-color", cssVar("--surface-sunken"));
             for (const [id, v] of [["brutas", "--map-contour-removed"], ["intermediarias", "--map-contour-minor"], ["mestras", "--map-contour-index"], ["medicao-linha", "--brand"]] as const) {
               if (map.getLayer(id)) map.setPaintProperty(id, "line-color", cssVar(v));
             }

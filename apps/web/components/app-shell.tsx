@@ -38,9 +38,9 @@ export function AppShell({ session, children }: { session: Session; children: Re
   return (
     <div className="brand-scope flex min-h-screen">
       <style>{brandCss(brand)}</style>
-      <aside className="hidden w-sidebar shrink-0 p-3 pr-0 text-side-text md:block">
+      <aside className="hidden w-sidebar shrink-0 bg-side-bg-end text-side-text md:block">
         {/* o fundo vai até o fim da página; o menu fica parado enquanto o conteúdo rola */}
-        <div className="side-gradient sticky top-3 flex h-[calc(100vh-24px)] flex-col overflow-y-auto rounded-lg border border-side-border px-3 pb-4 shadow-md">
+        <div className="side-gradient sticky top-0 flex h-screen flex-col overflow-y-auto px-3 pb-4">
         <Brand brandName={name} logoUrl={org.brand_logo_url} />
         <div className="mt-2"><NavList items={items} /></div>
         {latest && (
@@ -56,9 +56,9 @@ export function AppShell({ session, children }: { session: Session; children: Re
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="m-3 mb-0 flex min-h-topbar items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2 shadow-md lg:px-6">
+        <header className="flex min-h-topbar items-center gap-3 border-b border-border bg-surface px-4 py-2 lg:px-6">
           <MobileNav items={items} brandName={name} logoUrl={org.brand_logo_url} />
-          <form action="/projetos" method="get" role="search" className="hidden h-control w-full max-w-[340px] items-center gap-2 rounded-sm bg-surface-sunken px-3 text-text-muted focus-within:shadow-focus sm:flex">
+          <form action="/projetos" method="get" role="search" className="hidden h-control w-full max-w-[340px] items-center gap-2 rounded-sm bg-bg px-3 text-text-muted focus-within:shadow-focus sm:flex">
             <Search size={16} aria-hidden />
             <input name="q" aria-label="Buscar projeto" placeholder="Buscar projeto…" className="w-full bg-transparent text-sm text-text outline-none placeholder:text-text-muted" />
           </form>

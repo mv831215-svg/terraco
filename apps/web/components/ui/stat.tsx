@@ -18,7 +18,7 @@ export function Stat({ tone, icon, label, value, note, percent, compact }: { ton
         <IconTile tone={tone} size={compact ? "sm" : "md"}>{icon}</IconTile>
         <div className="min-w-0">
           <div className="text-xs text-text-muted">{label}</div>
-          <div className={cn("num truncate", compact ? "text-xl font-normal" : "text-3xl font-light")}>{value}</div>
+          <div className={cn("num truncate font-semibold", compact ? "text-xl" : "text-3xl")}>{value}</div>
           {note && <div className="text-xs text-text-secondary">{note}</div>}
         </div>
       </div>

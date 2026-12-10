@@ -129,7 +129,7 @@ export function SprayEditor({ projectId, initial, canDetect, local, ...base }: B
         if (cancelled || !el.current) return;
         const map = new maplibre.Map({
           container: el.current,
-          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--map-bg") } }] },
+          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": cssVar("--surface-sunken") } }] },
           center: [0, 0], zoom: 1, maxZoom: 24, attributionControl: false, dragRotate: false,
         });
         mapRef.current = map;

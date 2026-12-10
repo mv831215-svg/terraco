@@ -73,7 +73,7 @@ export function WeatherPanel() {
           : !f ? <p role="status" className="py-4 text-sm text-text-secondary">{state.error}</p> : (
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
-                <div className="flex flex-col justify-center gap-3 rounded-md bg-surface-sunken p-4">
+                <div className="flex flex-col justify-center gap-3 rounded-md bg-bg p-4">
                   <div className="flex items-center gap-4">
                     <SkyIcon sky={f.now.sky} size={60} />
                     <div><div className="num text-3xl font-semibold">{num(f.now.temperature)} °C</div><div className="text-sm text-text-muted">{f.now.label}</div></div>
